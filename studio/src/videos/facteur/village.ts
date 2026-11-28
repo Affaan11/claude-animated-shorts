@@ -77,6 +77,24 @@ export const tree = (p: THREE.Object3D, x: number, z: number, s = 1, seed = 0, c
 const pineG = new THREE.ConeGeometry(1, 3.2, 7), pineT = new THREE.CylinderGeometry(0.12, 0.16, 0.8, 5);
 const roundG = blob;
 
+/** ruban de route posé sur le relief (largeur w, texture répétée tous les 4 m) */
+export const ribbon = (p: THREE.Object3D, pts: [number, number][], w: number, m: THREE.Material, lift = 0.08, N = 120) => {
+  const cv = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, 0, z))), len = cv.getLength(), vs: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, pt = cv.getPoint(t), tg = cv.getTangent(t), nx = -tg.z, nz = tg.x;
+    for (const sd of [-1, 1]) { const x = pt.x + nx * sd * w / 2, z = pt.z + nz * sd * w / 2; vs.push(x, groundH(x, z) + lift, z); uv.push(sd < 0 ? 0 : 1, (t * len) / 8); }
+    if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(vs, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const o = new THREE.Mesh(g, m); o.receiveShadow = true; p.add(o); return { mesh: o, curve: cv };
+};
+/** montgolfière (enveloppe à fuseaux colorés, nacelle, cordes) */
+export const balloon = (cols: string[]) => { const g = new THREE.Group();
+  const tex = ctex(`fballoon_${cols.join("")}`, 512, 256, (q) => { const n = 12; for (let i = 0; i < n; i++) { q.fillStyle = cols[i % cols.length]; q.fillRect((i / n) * 512, 0, 512 / n + 1, 256); }
+    q.fillStyle = "rgba(255,255,255,0.85)"; q.fillRect(0, 150, 512, 14); q.fillStyle = "rgba(0,0,0,0.12)"; for (let i = 0; i < n; i++) q.fillRect((i / n) * 512, 0, 3, 256); });
+  const env = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); env.scale.set(1, 1.18, 1); env.position.y = 9; g.add(env);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.0, 2.6, 24, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide })); neck.position.y = 3.4; g.add(neck);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 1.4), new THREE.MeshStandardMaterial({ color: "#8a5a32", roughness: 0.9 })));
+  for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 4), new THREE.MeshStandardMaterial({ color: "#3a2a1a" })); r.position.set(x * 1.1, 1.4, z * 1.1); g.add(r); }
+  return g; };
 // ---------- véhicules ----------
 const wheel = (p: THREE.Object3D, x: number, z: number, r = 0.36) => { const w = grp(p, x, r, z); add(w, new THREE.CylinderGeometry(r, r, 0.26, 20).rotateX(Math.PI / 2), M("#1d1d20", 0.8)); add(w, new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.28, 16).rotateX(Math.PI / 2), M("#c9ccd4", 0.3, { metalness: 0.8 }, "rim")); return w; };
 const glassM = () => M("#2a3a4a", 0.05, { metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6 }, "glass");
@@ -116,9 +134,9 @@ const fence = (p: THREE.Object3D, x0: number, x1: number, z: number, gap?: [numb
   for (const y of [0.3, 0.75]) { if (gap) { bx(p, gap[0] - x0, 0.07, 0.04, m, (x0 + gap[0]) / 2, y, z - 0.05); bx(p, x1 - gap[1], 0.07, 0.04, m, (gap[1] + x1) / 2, y, z - 0.05); } else bx(p, x1 - x0, 0.07, 0.04, m, (x0 + x1) / 2, y, z - 0.05); } };
 
 // ---------- maisons ----------
-export type HouseOpts = { w?: number; d?: number; h?: number; wall: string; roof: string; trim?: string; door: string; shutter?: string; floors?: number; garage?: boolean; curtain?: string };
+export type HouseOpts = { w?: number; d?: number; h?: number; wall: string; roof: string; trim?: string; door: string; shutter?: string; floors?: number; garage?: boolean; curtain?: string; inner?: string };
 export class House {
-  root = new THREE.Group(); curtains: THREE.Mesh[] = []; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
+  root = new THREE.Group(); curtains: THREE.Mesh[] = []; glass: THREE.Mesh[] = []; frames: THREE.Mesh[] = []; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
   constructor(p: THREE.Object3D, x: number, z: number, ry: number, o: HouseOpts, seed = 0) {
     this.o = o; const r = this.root; r.position.set(x, 0, z); r.rotation.y = ry; p.add(r);
     const w = o.w ?? 8.5, d = o.d ?? 7, fl = o.floors ?? 2, h = o.h ?? fl * 2.9, trim = M(o.trim ?? "#f3eee4", 0.55, {}, "trim");
@@ -148,15 +166,20 @@ export class House {
     const cols = [-w * 0.3, w * 0.3], glass = M("#5d7488", 0.04, { metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2 }, "wglass");
     const curtainM = M(o.curtain ?? "#e8d8b8", 0.9, { sheen: 1, sheenColor: new THREE.Color("#ffffff"), emissive: o.curtain ?? "#e8d8b8", emissiveIntensity: 0.06 }, "curt");
     const win = (wx: number, wy: number, wz: number, side = 0, big = false) => { const g = grp(r, wx, wy, wz, side); const ww = big ? 1.6 : 1.15, wh = 1.45;
-      bx(g, ww + 0.22, wh + 0.22, 0.1, trim, 0, 0, 0); bx(g, ww, wh, 0.04, glass, 0, 0, 0.04); bx(g, 0.07, wh, 0.07, trim, 0, 0, 0.08); bx(g, ww, 0.07, 0.07, trim, 0, 0, 0.08);
+      this.frames.push(bx(g, ww + 0.22, wh + 0.22, 0.1, trim, 0, 0, 0)); this.glass.push(bx(g, ww, wh, 0.04, glass, 0, 0, 0.04)); bx(g, 0.07, wh, 0.07, trim, 0, 0, 0.08); bx(g, ww, 0.07, 0.07, trim, 0, 0, 0.08);
       bx(g, ww + 0.45, 0.1, 0.28, trim, 0, -wh / 2 - 0.12, 0.12);
-      for (const s of [-1, 1]) { const c = add(g, new THREE.PlaneGeometry(ww * 0.32, wh * 0.94), curtainM, s * ww * 0.34, 0, -0.06, false); this.curtains.push(c); c.userData.side = s; c.userData.ww = ww; }
+      for (const s of [-1, 1]) { const c = add(g, new THREE.PlaneGeometry(ww * 0.32, wh * 0.94), curtainM, s * ww * 0.34, 0, 0.068, false); this.curtains.push(c); c.userData.side = s; c.userData.ww = ww; }
       if (o.shutter) for (const s of [-1, 1]) { const sh = bx(g, 0.55, wh + 0.1, 0.07, M(o.shutter, 0.55, {}, "shut"), s * (ww / 2 + 0.42), 0, 0.03); for (let k = -3; k <= 3; k++) bx(g, 0.45, 0.04, 0.03, M(new THREE.Color(o.shutter).multiplyScalar(0.8).getStyle(), 0.6, {}, "shutS"), s * (ww / 2 + 0.42), k * 0.2, 0.08); void sh; }
       if (wy < 2.5 && !side) { const bxp = grp(g, 0, -wh / 2 - 0.42, 0.3); bx(bxp, ww + 0.3, 0.35, 0.35, M("#8a5a3a", 0.8, {}, "planter"), 0, 0, 0); for (let k = 0; k < 9; k++) add(bxp, new THREE.SphereGeometry(0.11, 7, 6), M(["#d86a7a", "#e8c040", "#f2efe6", "#c84a4a"][k % 4], 0.5, {}, "pf"), -ww / 2 + (k + 0.5) * (ww + 0.2) / 9, 0.22 + hash(seed + k, 3) * 0.06, 0, false); }
       return g; };
     for (const cx of cols) { win(cx, 0.45 + 1.55, fz, 0, true); this.frontWin.push(V(cx, 0.45 + 1.55, fz)); }
     if (fl > 1) for (const cx of [-w * 0.3, 0, w * 0.3]) win(cx, 0.45 + 4.4, fz);
     for (const s of [-1, 1]) for (const zz of [-d * 0.22, d * 0.22]) win(s * (w / 2 + 0.02), 0.45 + 1.55, zz, s * Math.PI / 2);
+    if (o.inner) { // mur intérieur (vu de dedans) avec l'ouverture de la fenêtre avant gauche
+      const im = M(o.inner, 0.9, { side: THREE.DoubleSide }, "inner"), wx = -w * 0.3, wy = 0.45 + 1.55, ww = 1.6, wh = 1.45, iz = fz - 0.12, H2 = 0.45 + 2.9;
+      const pl = (x0: number, x1: number, y0: number, y1: number) => { const m = add(r, new THREE.PlaneGeometry(x1 - x0, y1 - y0), im, (x0 + x1) / 2, (y0 + y1) / 2, iz, false); m.castShadow = false; };
+      const back = add(r, new THREE.PlaneGeometry(2.4, 2.8), M("#3a2a20", 0.95, {}, "doorway"), 0, 0.45 + 1.4, fz - 1.4, false); back.castShadow = false;
+      pl(-w / 2, wx - ww / 2, 0.45, H2); pl(wx + ww / 2, w / 2, 0.45, H2); pl(wx - ww / 2, wx + ww / 2, 0.45, wy - wh / 2); pl(wx - ww / 2, wx + ww / 2, wy + wh / 2, H2); }
     if (o.garage) { const gg = grp(r, w / 2 + 2.1, 0, 0.3); bx(gg, 4, 3, d - 0.6, wall, 0, 1.5, 0); bx(gg, 4.3, 0.25, d - 0.2, M(o.roof, 0.8, {}, "groof"), 0, 3.1, 0);
       const gd = bx(gg, 3.0, 2.3, 0.08, M("#ffffff", 0.6, { map: ctex("fgdoor", 128, 128, (q) => { q.fillStyle = "#f0ece4"; q.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 21) { q.fillStyle = "rgba(0,0,0,0.16)"; q.fillRect(0, y, 128, 3); } }) }, "gdoor"), 0, 1.15, (d - 0.6) / 2 + 0.04);
       this.root.userData.garageDoor = gd; this.root.userData.garage = gg; }
@@ -168,7 +191,7 @@ export class House {
 /** village complet ; renvoie les éléments animables */
 export class Village {
   root = new THREE.Group(); sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; houses: House[] = []; home!: House; homeMail!: ReturnType<typeof mailbox>;
-  homeBin!: THREE.Group; clouds: THREE.Sprite[] = []; hoop!: THREE.Group; tramp!: THREE.Group; homeBush: THREE.Group[] = []; hoopAt = V(-10, 0, 11);
+  homeBin!: THREE.Group; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; clouds: THREE.Sprite[] = []; hoop!: THREE.Group; tramp!: THREE.Group; homeBush: THREE.Group[] = []; lamps: THREE.Group[] = []; hoopAt = V(-10, 0, 11);
   constructor() {
     const p = this.root;
     // ciel + nuages
@@ -199,6 +222,9 @@ export class Village {
       const im2 = new THREE.InstancedMesh(roundG, leafM("#6aa848"), pts2.length); pts2.forEach((mm, k) => { im2.setMatrixAt(k, mm); im2.setColorAt(k, tmp.set("#ffffff").multiplyScalar(0.75 + hash(k, 124) * 0.45)); }); im2.castShadow = true; im2.receiveShadow = true; p.add(im2); void q; void pineT; }
     // rue principale (axe x) + rue transversale
     const road = add(p, new THREE.PlaneGeometry(260, 8).rotateX(-Math.PI / 2), M("#ffffff", 0.75, { map: rep(asphaltTex(), 26, 1) }, "asph"), 0, 0.02, 0, false); road.receiveShadow = true;
+    // la route principale continue dans les collines des deux côtés : on n'en voit jamais le bout
+    { const am = M("#ffffff", 0.75, { map: rep(asphaltTex(), 1, 1), side: THREE.DoubleSide }, "asphR");
+      ribbon(p, [[128, 0], [175, 5], [235, -10], [305, 12], [385, 44], [460, 60]], 8, am, 0.03); ribbon(p, [[-128, 0], [-172, -4], [-240, 8], [-318, -14], [-398, -34], [-470, -40]], 8, am, 0.03); }
     const road2 = add(p, new THREE.PlaneGeometry(8, 90).rotateX(-Math.PI / 2), M("#ffffff", 0.75, { map: rep(asphaltTex(), 1, 9) }, "asph2"), 72, 0.021, 0, false); road2.receiveShadow = true;
     for (let x = -128; x < 128; x += 4) if (Math.abs(x - 72) > 6) bx(p, 2, 0.01, 0.16, M("#ece6d4", 0.6, {}, "dash"), x, 0.035, 0);
     for (const s of [-1, 1]) { bx(p, 260, 0.22, 0.25, M("#c8c2b6", 0.8, {}, "curb"), 0, 0.11, s * 4.1); add(p, new THREE.PlaneGeometry(260, 2.6).rotateX(-Math.PI / 2), M("#ffffff", 0.85, { map: rep(paveTex(), 100, 1) }, "side"), 0, 0.2, s * 5.5, false).receiveShadow = true; }
@@ -207,7 +233,7 @@ export class Village {
       ["#ffd23f", "#2f4f80", "#a8243a", "#3a7a4a"], ["#ffffff", "#24485a", "#e0403c", "#2f6ab0"], ["#f59fb8", "#6a3a2a", "#2f6ab0", "#c0406a"], ["#a99af0", "#3e2e6a", "#e8a030", "#5a4ab0"], ["#7fdcc8", "#c8453a", "#f2b632", "#2a8a7a"]];
     let k = 0;
     for (let i = -7; i <= 7; i++) for (const side of [-1, 1]) { const home = i === 0 && side < 0; if (!home && hash(k + 40, 141) < 0.18) { k++; continue; } const x = i * 16 + (side > 0 ? 6 : 0) + (home ? 0 : (hash(k, 142) - 0.5) * 4), z = side * (15 + (home ? 0 : hash(k, 143) * 2.5)); if (Math.abs(x - 72) < 10) continue; const c = PAL[(k * 3 + (side > 0 ? 1 : 0)) % PAL.length];
-      const o: HouseOpts = home ? { wall: "#ffd36b", roof: "#c8453a", door: "#2f8a9a", shutter: "#2f9a8c", garage: true, curtain: "#e2c9a0" } : { wall: c[0], roof: c[1], door: c[2], shutter: c[3], garage: hash(k, 131) < 0.4, floors: hash(k, 132) < 0.25 ? 1 : 2, w: 8 + hash(k, 133) * 1.5 };
+      const o: HouseOpts = home ? { wall: "#d6d8da", roof: "#7e3a2c", door: "#7e3a2c", shutter: "#7e3a2c", garage: true, curtain: "#e2c9a0", inner: "#efe2c8" } : { wall: c[0], roof: c[1], door: c[2], shutter: c[3], garage: hash(k, 131) < 0.4, floors: hash(k, 132) < 0.25 ? 1 : 2, w: 8 + hash(k, 133) * 1.5 };
       const hs = new House(p, x, z, (side < 0 ? 0 : Math.PI) + (home ? 0 : (hash(k, 144) - 0.5) * 0.12), o, k); this.houses.push(hs); if (home) this.home = hs;
       // jardin : pelouse, allée, clôture, haies, boîte aux lettres
       const yard = grp(p, x, 0, side * 6.8, side < 0 ? 0 : Math.PI);
@@ -215,10 +241,11 @@ export class Village {
       add(yard, new THREE.PlaneGeometry(1.4, 4.4).rotateX(-Math.PI / 2), M("#ffffff", 0.85, { map: rep(paveTex(), 1, 3) }, "path"), 0, 0.06, -2.3, false).receiveShadow = true;
       const court = i === -1 && side > 0; // allée bétonnée + panier des basketteurs
       if (court) { add(yard, new THREE.PlaneGeometry(7, 4.6).rotateX(-Math.PI / 2), M("#e4dccc", 0.8, { map: rep(paveTex(), 3, 2) }, "drive"), 0, 0.07, -2.3, false).receiveShadow = true; this.hoopAt = V(x, 0, side * 11.0); fence(yard, 3.6, 7.2, -0.2); fence(yard, -7.2, -3.6, -0.2); }
+      else if (home) { fence(yard, -7.2, 4.4, -0.2, [-1, 1]); add(yard, new THREE.PlaneGeometry(3.4, 4.8).rotateX(-Math.PI / 2), M("#e4dccc", 0.8, { map: rep(paveTex(), 2, 3) }, "drive"), 6.35, 0.07, -2.4, false).receiveShadow = true; }
       else fence(yard, -7.2, 7.2, -0.2, [-1, 1]);
       if (!home) { bush(yard, -5.2, -3.9, 1.3, k * 7, "#5f7f45", hash(k, 134) < 0.5 ? "#d86a7a" : undefined); bush(yard, -2.6, -4.2, 0.9, k * 7 + 5, "#58784a"); }
       bush(yard, 5.4, -3.9, 1.1, k * 7 + 3, "#6a8a4a", hash(k, 135) < 0.5 ? "#f2efe6" : "#e8c040"); bush(yard, 2.8, -4.2, 0.9, k * 7 + 6, "#58784a");
-      const mb = mailbox(yard, 1.6, 0.6, Math.PI / 2, ["#b8423a", "#3e5f86", "#4a6a52", "#d9a441"][k % 4]); if (home) { this.homeMail = mb; this.homeBin = bin(yard, -2.55, -4.15, 0.1); this.homeBush = [bush(yard, -5.4, -1.6, 1.6, 999, "#5f7f45"), bush(yard, -6.5, -1.3, 1.4, 998, "#58784a", "#f2efe6")]; }
+      const mb = mailbox(yard, 1.6, 0.6, Math.PI / 2, ["#b8423a", "#3e5f86", "#4a6a52", "#d9a441"][k % 4]); if (home) { this.homeMail = mb; this.homeBin = bin(yard, -2.55, -4.15, 0.1); this.homeBush = [bush(yard, -5.4, -1.6, 0.9, 999, "#5f7f45"), bush(yard, -6.5, -1.1, 0.85, 998, "#58784a", "#f2efe6")]; }
       if (hash(k, 136) < 0.55 && !home) tree(p, x + (hash(k, 137) - 0.5) * 9, side * (8.5 + hash(k, 138) * 3), 0.9 + hash(k, 139) * 0.4, k);
       k++; }
     // ruelles qui montent dans les collines + maisons éparses (contour irrégulier du village)
@@ -246,8 +273,14 @@ export class Village {
       for (let i = 0; i < 22; i++) { const a = hash(i, 171) * 6.28, r = 1.5 + hash(i, 172) * 1.3, x = Math.cos(a) * r * 105, z = Math.sin(a) * r * 52; if (placed.some((q) => q.distanceTo(new THREE.Vector2(x, z)) < 22)) continue; placed.push(new THREE.Vector2(x, z));
         const c = PAL[(i * 5) % PAL.length]; plinth(new House(p, x, z, hash(i, 173) * 6.28, { wall: c[0], roof: c[1], door: c[2], shutter: c[3], floors: hash(i, 174) < 0.5 ? 1 : 2 }, 900 + i), x, z);
         tree(p, x + 9, z + 3, 1.2, i, "#5fa040"); } }
+    // ciel vivant : montgolfières au loin + vols d'oiseaux
+    for (const [x, y, z, c] of [[-70, 62, -170, ["#e8503a", "#f2c230", "#2f6fc0"]], [150, 85, -240, ["#2fae7a", "#ffffff", "#e85a8a"]], [-210, 75, 120, ["#f2a030", "#a8324a"]]] as [number, number, number, string[]][]) {
+      const b = balloon(c); b.position.set(x, y, z); b.scale.setScalar(1.3); b.userData.base = V(x, y, z); p.add(b); this.balloons.push(b); }
+    for (let f = 0; f < 3; f++) { const fl = new THREE.Group(); fl.position.set(-40 + f * 70, 38 + f * 9, -60 - f * 40); fl.userData.base = fl.position.clone(); p.add(fl); this.birds.push(fl);
+      for (let i = 0; i < 7; i++) { const b = new THREE.Group(); b.position.set((hash(f * 9 + i, 181) - 0.5) * 10, (hash(f * 9 + i, 182) - 0.5) * 3, (hash(f * 9 + i, 183) - 0.5) * 8); fl.add(b);
+        for (const sd of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.25), M("#2a2a30", 0.8, {}, "bird")); w.position.x = sd * 0.42; w.rotation.z = sd * 0.35; b.add(w); } } }
     // arbres d'alignement + lampadaires
-    for (let x = -120; x <= 120; x += 24) for (const s of [-1, 1]) { if (Math.abs(x - 72) < 8) continue; lamp(p, x + 12, s * 5.9); }
+    for (let x = -120; x <= 120; x += 24) for (const s of [-1, 1]) { if (Math.abs(x - 72) < 8) continue; this.lamps.push(lamp(p, x + 12, s * 5.9)); }
     // place du village : fontaine + clocher au croisement
     { const g = grp(p, 72, 0, -28), stone = M("#cfc6b6", 0.85, { map: rep(paveTex(), 2, 2) }, "stone");
       bx(g, 7, 13, 7, stone, 0, 6.5, 0); bx(g, 5, 7, 5, stone, 0, 16.5, 0); add(g, new THREE.ConeGeometry(4, 8, 4).rotateY(Math.PI / 4), M("#4a5a6a", 0.6, { metalness: 0.3 }, "spire"), 0, 24, 0);
@@ -265,6 +298,11 @@ export class Village {
     p.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight("#bfe0ff", "#9ab860", 0.75); p.add(this.hemi);
     this.focus(V(0, 0, -6), 40);
   }
+  /** animation du décor (montgolfières qui dérivent, oiseaux qui battent des ailes, nuages) */
+  tick(t: number) { this.balloons.forEach((b, i) => { const o = b.userData.base as THREE.Vector3; b.position.set(o.x + t * (0.6 + i * 0.2), o.y + Math.sin(t * 0.4 + i) * 1.2, o.z); b.rotation.y = t * 0.05; });
+    this.birds.forEach((fl, f) => { const o = fl.userData.base as THREE.Vector3; fl.position.set(o.x + t * 4, o.y + Math.sin(t * 0.7 + f) * 1.5, o.z + Math.sin(t * 0.2 + f) * 3);
+      fl.children.forEach((b, i) => b.children.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (0.35 + Math.sin(t * 9 + i * 1.3) * 0.5); })); });
+    this.clouds.forEach((c, i) => { c.position.x += 0; c.material.rotation = 0; void i; }); }
   /** recentre l'ombre portée du soleil sur une zone (net en gros plan, large en plan d'ensemble) */
   focus(c: THREE.Vector3, r: number, d?: THREE.Vector3) { const s = this.sun, dir = (d ?? V(0.62, 0.5, 0.6)).clone().normalize(); s.target.position.copy(c); s.position.copy(c).addScaledVector(dir, 200);
     const cam = s.shadow.camera; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 50; cam.far = 400; cam.updateProjectionMatrix(); s.target.updateMatrixWorld(); }

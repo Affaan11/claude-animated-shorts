@@ -45,3 +45,18 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - Couleurs validées, avec encore un cran de saturation : saturation de post-traitement 0,46 (`facteur/Look.tsx`).
 - **Expressions vivantes** : les changer selon la situation et le plan, et **aussi pendant un même plan** (ex. neutre → soupçon → choc ; sourire → gêne). Jamais un visage figé pendant toute une scène.
 - **Actions rythmées** (basketteurs) : une balle chacun, dans la **main gauche** ; rebonds **exactement synchrones**, la balle touche le sol sur chaque « HUSS » et revient dans la main.
+
+## Précisions du 2026-11-28 (soir)
+- **Fin de l'ouverture** : la caméra finit **dans l'axe de la rue centrale**, face à la rue, sans tourner vers un monument.
+- **On ne voit jamais le bout d'une route** : les routes se prolongent dans les collines ou sortent du cadre.
+- **Détails de décor** jusque dans le ciel (montgolfière au loin, oiseaux, nuages qui bougent).
+- **Traits de mouvement** (speed lines) autour de l'image sur les actions vives : rebond de balle, arrivée du camion, saut dans les buissons, course.
+- **Les personnages bougent toujours** : léger balancement, respiration, gestes de bras, têtes qui tournent, expressions qui changent. Jamais de personnage figé.
+- Maison du héros : **gris clair**, toit et volets **brun-rouge**.
+
+## Cadrage (retour du 2026-11-28 sur les images de contrôle)
+- **Jamais trop serré** : on voit **au moins le buste** des personnages dans tous les plans (seule exception : le plan final collé à la vitre).
+  Deux personnages côte à côte (père et fils…) : les **deux bustes** entiers dans le cadre. Repère : en 9:16, fov 40°, ~2,5 m pour un buste, ~4,5 m pour deux personnes.
+- **Contrôle 3D de chaque plan** avant rendu : rien ne bloque la caméra (poteau, lampadaire, mur, clôture, buisson, véhicule), aucun personnage ne rentre dans un objet, pas de superposition.
+- **Vue jumelles** : contour noir en forme de jumelles, **sans cercles ni assombrissement à l'intérieur** (l'image doit rester bien lisible).
+- Plans père + fils : assez de recul pour voir **les bras en entier** des deux (mains comprises). Les personnages qui marchent sont **tournés vers la caméra** (jamais de dos sans raison).

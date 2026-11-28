@@ -91,3 +91,8 @@ productions/ombres-ep01/final/
 productions/ombres-ep01/render/chunks/
 productions/ombres-ep01/render/*.log
 productions/ombres-ep01/render/list_chunks.txt
+productions/facteur-ep01/voix/raw/
+productions/facteur-ep01/voix/*.log
+productions/facteur-ep01/final/
+productions/facteur-ep01/render/chunks/
+productions/facteur-ep01/render/*.log

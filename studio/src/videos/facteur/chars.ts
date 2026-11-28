@@ -46,6 +46,12 @@ export const FAC: Record<string, Spec> = {
   jum1: { name: "fjum1", ...HERO, top: "#4f9a94", topDark: "#3a7a74", sleeve: "#4f9a94", pants: "#3a4258", shoes: "#efe9df", style: "tee", kid: true },
   jum2: { name: "fjum2", ...HERO, top: "#4f9a94", topDark: "#3a7a74", sleeve: "#4f9a94", pants: "#3a4258", shoes: "#efe9df", style: "tee", kid: true },
   face: { name: "fface", ...HERO, top: "#b8563f", topDark: "#94402e", sleeve: "#b8563f", pants: "#33384a", shoes: "#efe9df", style: "hoodie", kid: true },
+  v1: { name: "fv1", skin: "#e8b48c", hair: "bun", hairCol: "#3a2416", top: "#e85a6a", topDark: "#c04050", sleeve: "#e85a6a", pants: "#3a4a6a", shoes: "#f2efe8", style: "cardigan", inner: "#fff4e0" },
+  v2: { name: "fv2", skin: "#8a5a3c", hair: "short", hairCol: "#16120f", top: "#3e8ad8", topDark: "#2c6ab0", sleeve: "#3e8ad8", pants: "#2a2e36", shoes: "#1a1a1e", style: "jacket", inner: "#f4f1ea" },
+  v3: { name: "fv3", skin: "#f2cbaa", hair: "slick", hairCol: "#c8c4bc", top: "#a99af0", topDark: "#8a7ad0", sleeve: "#a99af0", pants: "#4a4e64", shoes: "#3a2a20", style: "plaid", mustache: "#c8c4bc" },
+  v4: { name: "fv4", skin: "#f6d3b8", hair: "long", hairCol: "#d8a650", top: "#2fae7a", topDark: "#1f8a5c", sleeve: "#2fae7a", pants: "#33405e", shoes: "#f4f4f4", style: "hoodie", kid: true },
+  v5: { name: "fv5", skin: "#c98a5c", hair: "curly", hairCol: "#2a1d16", top: "#f2b632", topDark: "#c99020", sleeve: "#f2b632", pants: "#2a3a6a", shoes: "#e9e9e9", style: "tee", kid: true },
+  v6: { name: "fv6", skin: "#f0c8a8", hair: "bald", hairCol: "#8a8680", top: "#7a8a9a", topDark: "#5a6a7a", sleeve: "#7a8a9a", pants: "#3a3f4a", shoes: "#2a1d16", style: "suit", glasses: true },
   bebe: { name: "fbebe", ...HERO, hair: "baby", top: "#e6d6ae", topDark: "#cbb98e", sleeve: "#e6d6ae", pants: "#e6d6ae", shoes: "#e6d6ae", style: "tee", kid: true, baby: true },
 };
 
@@ -399,6 +405,7 @@ export class Actor {
     if (p.swim) { const w = Math.sin(t * 4 + this.seed); la = -2.2 + w * 0.6; ra = -2.2 - w * 0.6; lz = -0.3; rz = 0.3; }
     this.lArm.rotation.set(la, 0, lz); this.rArm.rotation.set(ra, 0, rz); this.lLeg.rotation.x = ll; this.rLeg.rotation.x = rl;
     this.body.position.y = by * this.body.scale.y; this.body.rotation.x = p.lean ?? 0;
+    this.body.rotation.z = p.walk ? 0 : 0.03 * Math.sin(t * 1.7 + this.seed * 2.3); // léger balancement : jamais figé
     this.neck.rotation.set(p.headPitch ?? 0.03 * Math.sin(ph * 0.25), (p.headYaw ?? 0) + 0.08 * Math.sin(ph * 0.17 + 2), 0.03 * Math.sin(ph * 0.21));
     let e = p.talk && Math.sin(t * 14) > 0.2 ? "shout" : p.expr;
     if (this.s.kind && e && !["smile", "happy", "laugh", "proud", "gummy"].includes(e)) e = "smile"; // le facteur sourit toujours
