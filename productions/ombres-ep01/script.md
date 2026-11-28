@@ -1,6 +1,6 @@
 # Dans cette ville — « Les Ombres » (ép. 5)
 
-Narrateur : nouveau personnage (sweat moutarde, cheveux roux en bataille) — pas Joël de « Tu as tort » (demande utilisateur du 2026-11-28).
+Narrateur : d’après `ref/narrateur.png` (coupe ondulée brune volumineuse, mèches sur le front, sourcils froncés), chemise BLEUE au lieu de blanche — pas Joël de « Tu as tort » (demande utilisateur du 2026-11-28).
 Décor : ville ensoleillée aux ombres longues et contrastées (rue, école, place de la mairie, cuisine, parc la nuit, bus), fin en lumière rasante du matin.
 Technique clé : chaque ombre est projetée par un double invisible du personnage, posé indépendamment (il fait ce que la personne veut vraiment).
 

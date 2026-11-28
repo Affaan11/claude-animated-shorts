@@ -10,7 +10,7 @@ export type Expr = "smile" | "happy" | "neutral" | "sad" | "worried" | "angry" |
 export type Spec = {
   name: string; skin: string; top: string; topDark: string; sleeve: string; pants: string; shoes: string;
   style: "hoodie" | "suit" | "plaid" | "tee" | "cardigan" | "dress" | "jacket" | "uniform" | "shirt"; radio?: boolean;
-  inner?: string; hair: "messy" | "joel" | "short" | "long" | "bun" | "bald" | "cap" | "slick" | "curly"; hairCol: string; capCol?: string;
+  inner?: string; hair: "messy" | "joel" | "short" | "long" | "bun" | "bald" | "cap" | "slick" | "curly" | "wavy"; hairCol: string; capCol?: string;
   beard?: string; mustache?: string; chain?: string; glasses?: boolean; backpack?: string; kid?: boolean; star?: string;
   helmet?: string; stripes?: string; headset?: boolean; scarf?: string; stubble?: string; grumpy?: boolean; belly?: number;
 };
@@ -63,7 +63,7 @@ export const CAST: Record<string, Spec> = {
   factrice: { name: "factrice", skin: "#e8b890", top: "#2a5cb8", topDark: "#1c4490", sleeve: "#2a5cb8", pants: "#2a3a6a", shoes: "#111111", style: "uniform", hair: "cap", hairCol: "#3a2416", capCol: "#f2c230" },
   // « Tu as tort » : Joël (d'après l'avatar fourni : chemise blanche, barbe de trois jours, sourcils froncés), sa mère,
   // Madame Contraire (championne), présentateur météo, facteur
-  joel: { name: "nar", skin: "#f6d2b4", top: "#f2a91c", topDark: "#c9850e", sleeve: "#f2a91c", pants: "#23304a", shoes: "#f4f4f4", style: "hoodie", hair: "messy", hairCol: "#a8481e" },   // Les Ombres : nouveau narrateur (sweat moutarde, cheveux roux en bataille) — ce n'est plus Joël de « Tu as tort »
+  joel: { name: "nar", skin: "#eab88c", top: "#2f6fd6", topDark: "#2456a8", sleeve: "#2f6fd6", pants: "#17171b", shoes: "#111114", style: "shirt", hair: "wavy", hairCol: "#2e1a0e", grumpy: true },   // Les Ombres : narrateur d'après la référence utilisateur (coupe ondulée brune, sourcils froncés), chemise bleue
   hutt: { name: "hutt", skin: "#ecc19c", top: "#f6f6f4", topDark: "#d4d4d2", sleeve: "#f6f6f4", pants: "#17171b", shoes: "#111114", style: "shirt", hair: "joel", hairCol: "#1e140e", stubble: "#3a2a1e", grumpy: true },
   doc: { name: "doc", skin: "#f0c8a8", top: "#f8f8f6", topDark: "#dcdcd8", sleeve: "#f8f8f6", pants: "#2a3a5a", shoes: "#1a1a1a", style: "jacket", hair: "short", hairCol: "#6a5a4a", glasses: true },
   mere: { name: "mere", skin: "#f2c8a4", top: "#2ab4a0", topDark: "#1a8a7a", sleeve: "#2ab4a0", pants: "#3a3f5a", shoes: "#f4f4f4", style: "cardigan", inner: "#fff4e0", hair: "bun", hairCol: "#9a948c" },
@@ -224,6 +224,16 @@ export class Actor {
     const hm = mat(s.hairCol), h = this.neck;
     const b = (w: number, hh: number, d: number, x: number, y: number, z: number, r = 0.1, rx = 0, rz = 0, m = hm) => { const o = mesh(rbox(w, hh, d, r), m, x, y, z); o.rotation.set(rx, 0, rz); h.add(o); return o; };
     if (s.hair === "messy") { b(1.42, 0.45, 1.38, 0, 1.33, -0.02); b(1.42, 0.8, 0.3, 0, 0.95, -0.6); for (let i = 0; i < 5; i++) b(0.42, 0.34, 0.5, -0.5 + i * 0.25, 1.52 + hash(i, 3) * 0.08, 0.35 - hash(i, 4) * 0.3, 0.08, 0.3, (hash(i, 5) - 0.5) * 0.8); b(1.4, 0.24, 0.3, 0, 1.18, 0.6, 0.08); }
+    if (s.hair === "wavy") { // Les Ombres : coupe ondulée, volumineuse, mèches qui retombent sur le front (référence utilisateur du 2026-11-28)
+      const ht = mat("#ffffff", { map: ctex("hairW", 256, 256, (q) => { q.fillStyle = s.hairCol; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 1100; i++) { q.strokeStyle = `rgba(${hash(i, 1) > 0.55 ? "150,100,60" : "20,10,4"},${0.22 + hash(i, 2) * 0.3})`; q.lineWidth = 1.5 + hash(i, 3) * 2.5; const x = hash(i, 4) * 256, y = hash(i, 5) * 256; q.beginPath(); q.moveTo(x, y); q.bezierCurveTo(x + 10, y + 6, x - 6, y + 14, x + 4, y + 26 + hash(i, 6) * 12); q.stroke(); } }, true), bumpMap: null, sheen: 0.5, roughness: 0.7 }, "hairW");
+      const tuft = (r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, rx = 0, rz = 0) => { const o = mesh(new THREE.SphereGeometry(r, 14, 10), ht, x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, 0, rz); h.add(o); return o; };
+      b(1.40, 0.42, 1.36, 0, 1.36, -0.03, 0.18, 0, 0, ht); b(1.40, 0.8, 0.32, 0, 0.98, -0.58, 0.14, 0, 0, ht);
+      for (const sx of [-1, 1]) { b(0.16, 0.62, 1.12, sx * 0.68, 1.03, -0.1, 0.06, 0, 0, ht); tuft(0.3, sx * 0.72, 1.32, 0.1, 0.8, 0.9, 1.2, 0, sx * 0.5); tuft(0.26, sx * 0.76, 1.05, -0.35, 0.7, 1.0, 1.1, 0, sx * 0.4); tuft(0.22, sx * 0.8, 1.42, -0.3, 1.2, 0.6, 1.0, 0, sx * 0.9); }
+      for (let i = 0; i < 9; i++) { const x = -0.5 + (i % 3) * 0.5 + (hash(i, 7) - 0.5) * 0.15, z = -0.42 + Math.floor(i / 3) * 0.38; tuft(0.36 + hash(i, 8) * 0.06, x, 1.56 + hash(i, 9) * 0.08 - Math.abs(x) * 0.12, z, 1.25, 0.5, 1.1, (hash(i, 10) - 0.5) * 0.4, (hash(i, 11) - 0.5) * 0.5); }
+      // frange : mèches effilées qui retombent en vagues sur le front, une plus longue au centre-droit
+      const lock = (x: number, len: number, rz: number, rx = -0.25) => { const g = new THREE.ConeGeometry(0.17, len, 6).rotateX(Math.PI).translate(0, -len / 2, 0); const o = new THREE.Mesh(g, ht); o.position.set(x, 1.5, 0.6); o.rotation.set(rx, 0, rz); o.castShadow = true; h.add(o); return o; };
+      lock(-0.48, 0.42, 0.5); lock(-0.26, 0.5, 0.25); lock(-0.04, 0.46, 0.1); lock(0.16, 0.62, -0.12, -0.18); lock(0.36, 0.48, -0.35); lock(0.55, 0.38, -0.6);
+      tuft(0.3, -0.15, 1.5, 0.48, 1.4, 0.55, 0.8, 0.3, 0.2); tuft(0.28, 0.32, 1.52, 0.46, 1.3, 0.55, 0.8, 0.3, -0.25); }
     if (s.hair === "joel") { const ht = mat("#ffffff", { map: ctex("hairJ", 256, 256, (q) => { q.fillStyle = s.hairCol; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 900; i++) { q.strokeStyle = `rgba(${hash(i, 1) > 0.6 ? "90,60,40" : "0,0,0"},${0.2 + hash(i, 2) * 0.25})`; q.lineWidth = 1.5 + hash(i, 3) * 2; const x = hash(i, 4) * 256, y = hash(i, 5) * 256; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + 6, y + 8, x + 2, y + 16 + hash(i, 6) * 10); q.stroke(); } }, true), bumpMap: null, sheen: 0.4, roughness: 0.75 }, "hairJ");
       b(1.37, 0.36, 1.33, 0, 1.33, -0.02, 0.17, 0, 0, ht);
       for (const sx of [-1, 1]) { b(0.1, 0.55, 1.1, sx * 0.66, 1.06, -0.1, 0.05, 0, 0, ht); b(0.08, 0.28, 0.3, sx * 0.665, 0.78, 0.18, 0.04, 0, 0, ht); }
