@@ -40,3 +40,8 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - **Un seul mot à l'écran à la fois** (plus de groupes de mots).
 - **Contour plus fin et plus arrondi** qu'avant.
 - Les **onomatopées** (« HUSS ») ne sont pas traduites et s'affichent **en MAJUSCULES**.
+
+## Précisions du 2026-11-28 (validation des planches)
+- Couleurs validées, avec encore un cran de saturation : saturation de post-traitement 0,46 (`facteur/Look.tsx`).
+- **Expressions vivantes** : les changer selon la situation et le plan, et **aussi pendant un même plan** (ex. neutre → soupçon → choc ; sourire → gêne). Jamais un visage figé pendant toute une scène.
+- **Actions rythmées** (basketteurs) : une balle chacun, dans la **main gauche** ; rebonds **exactement synchrones**, la balle touche le sol sur chaque « HUSS » et revient dans la main.

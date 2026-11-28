@@ -34,7 +34,7 @@ const HERO = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#c4562c", mu
 export const FAC: Record<string, Spec> = {
   hero: { name: "fhero", ...HERO, top: "#d9a441", topDark: "#b5832a", sleeve: "#d9a441", pants: "#4a5a78", shoes: "#efe9df", style: "tee", kid: true },
   facteur: { name: "ffact", ...HERO, kind: true, hair: "mailcap", capCol: "#3e5f86", top: "#3e5f86", topDark: "#2d4766", sleeve: "#3e5f86", pants: "#2d3a52", shoes: "#1a1a1e", style: "uniform", tall: 1.05 },
-  pere: { name: "fpere", skin: "#e2b28c", hair: "bald", hairCol: "#1a1612", bigBeard: "#17120f", browCol: "#17120f", eye: "#4a3020", top: "#8a3b2e", topDark: "#6a2a20", sleeve: "#8a3b2e", pants: "#3a3e48", shoes: "#3a2a20", style: "plaid", tall: 1.16 },
+  pere: { name: "fpere", skin: "#e2b28c", hair: "bald", hairCol: "#1a1612", bigBeard: "#0d0b0a", browCol: "#0d0b0a", eye: "#4a3020", top: "#8a3b2e", topDark: "#6a2a20", sleeve: "#8a3b2e", pants: "#3a3e48", shoes: "#3a2a20", style: "plaid", tall: 1.16 },
   mere: { name: "fmere", skin: "#f0c4a2", hair: "long", hairCol: "#4a2c1c", eye: "#5a3a22", top: "#c9877a", topDark: "#a86a5e", sleeve: "#c9877a", pants: "#4a4e64", shoes: "#efe9df", style: "cardigan", inner: "#f3e8d8" },
   mereRobe: { name: "fmereR", skin: "#f0c4a2", hair: "long", hairCol: "#4a2c1c", eye: "#5a3a22", top: "#c23a44", topDark: "#9a2a34", sleeve: "#c23a44", pants: "#c23a44", shoes: "#c23a44", style: "dress" },
   blondP: { name: "fblondP", skin: "#f3cfb2", hair: "blond", hairCol: "#e0bf72", eye: "#4a78a8", top: "#8fb4d4", topDark: "#6f94b4", sleeve: "#8fb4d4", pants: "#c8b48a", shoes: "#f2efe8", style: "tee" },
@@ -318,9 +318,9 @@ export class Actor {
     if (s.hair === "blond") { b(1.4, 0.34, 1.36, 0, 1.36, -0.01); b(1.4, 0.6, 0.25, 0, 1.0, -0.6); b(0.12, 0.5, 1.2, -0.68, 1.05, -0.05); b(0.12, 0.5, 1.2, 0.68, 1.05, -0.05);
       b(1.0, 0.34, 0.5, 0.15, 1.56, 0.36, 0.15, 0.35, 0.08); b(0.5, 0.25, 0.4, -0.38, 1.5, 0.4, 0.12, 0.3, -0.1); }
     if (s.bigBeard) { // énorme barbe noire en volume (ne couvre pas la bouche)
-      const bm = mat(s.bigBeard, { roughness: 0.75, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color("#3a342e"), map: ctex("beardT", 128, 128, (q) => { q.fillStyle = "#ffffff"; q.fillRect(0, 0, 128, 128); for (let i = 0; i < 700; i++) { q.strokeStyle = `rgba(0,0,0,${0.15 + hash(i, 2) * 0.3})`; q.lineWidth = 1.2; const x = hash(i, 3) * 128, y = hash(i, 4) * 128; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + 3, y + 6, x + (hash(i, 5) - 0.5) * 4, y + 14); q.stroke(); } }, true) }, "beard");
-      b(1.6, 0.95, 0.9, 0, -0.18, 0.28, 0.42, 0, 0, bm); // masse principale, sous la bouche
-      const lo = mesh(new THREE.SphereGeometry(0.8, 24, 16), bm, 0, -0.55, 0.32); lo.scale.set(0.98, 0.62, 0.62); h.add(lo);
+      const bm = mat(s.bigBeard, { roughness: 0.75, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color("#2a2a30"), map: ctex("beardT", 128, 128, (q) => { q.fillStyle = "#ffffff"; q.fillRect(0, 0, 128, 128); for (let i = 0; i < 700; i++) { q.strokeStyle = `rgba(0,0,0,${0.15 + hash(i, 2) * 0.3})`; q.lineWidth = 1.2; const x = hash(i, 3) * 128, y = hash(i, 4) * 128; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + 3, y + 6, x + (hash(i, 5) - 0.5) * 4, y + 14); q.stroke(); } }, true) }, "beard");
+      b(1.58, 1.0, 0.8, 0, -0.3, 0.24, 0.4, 0, 0, bm); // masse principale, sous la bouche
+      b(1.1, 0.62, 0.6, 0, -0.92, 0.26, 0.28, 0, 0, bm); b(0.6, 0.4, 0.4, 0, -1.28, 0.28, 0.18, 0, 0, bm);
       for (const sx of [-1, 1]) { b(0.3, 0.95, 1.1, sx * 0.64, 0.45, 0.02, 0.14, 0, 0, bm); b(0.42, 0.75, 0.55, sx * 0.55, 0.22, 0.42, 0.2, 0, sx * 0.06, bm); } }
     if (s.hair === "curly") { for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; const o = mesh(new THREE.SphereGeometry(0.36, 10, 8), hm, Math.cos(a) * 0.5, 1.35 + hash(i, 2) * 0.15, Math.sin(a) * 0.45 - 0.1); h.add(o); } b(1.3, 0.6, 1.2, 0, 1.3, -0.08, 0.3); }
     if (s.helmet) { const hm2 = mat(s.helmet, { map: null, bumpMap: null, sheen: 0, roughness: 0.22, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.08 }, "helm");
@@ -373,6 +373,7 @@ export class Actor {
     return g;
   }
   /** position monde de la main droite (pour la balle) */
+  handL() { const k = this.s.baby ? 0.6 : this.s.kid ? 0.72 : 1, tH = 2 * k + (this.s.kid ? 0.3 : 0); this.root.updateMatrixWorld(true); return this.lArm.localToWorld(new THREE.Vector3(0, -tH * 0.85 + 0.3 - 0.75, 0.2)); }
   handR() { const k = this.s.baby ? 0.6 : this.s.kid ? 0.72 : 1, tH = 2 * k + (this.s.kid ? 0.3 : 0); this.root.updateMatrixWorld(true); return this.rArm.localToWorld(new THREE.Vector3(0, -tH * 0.85 + 0.3 - 0.75, 0.2)); }
   /** pose à l'instant t (s) */
   pose(t: number, p: Pose = {}) {
@@ -393,7 +394,7 @@ export class Actor {
     if (p.carry) { la = ra = -1.25; lz = -0.3; rz = 0.3; }
     if (p.knock) { const k = Math.max(0, Math.sin(t * 11 + this.seed)); ra = -1.55 - 0.35 * k; rz = 0.15; }
     if (p.cover !== undefined) { la = ra = -2.45 * p.cover; lz = -0.42 * p.cover; rz = 0.42 * p.cover; }
-    if (p.dribble !== undefined) { ra = -0.95 + p.dribble * 0.55; rz = 0.08; la = -0.25; }
+    if (p.dribble !== undefined) { la = -0.62 + p.dribble * 0.3; lz = -0.08; ra = -0.2; } // balle dans la main gauche
     if (p.armL !== undefined) la = p.armL; if (p.armR !== undefined) ra = p.armR;
     if (p.swim) { const w = Math.sin(t * 4 + this.seed); la = -2.2 + w * 0.6; ra = -2.2 - w * 0.6; lz = -0.3; rz = 0.3; }
     this.lArm.rotation.set(la, 0, lz); this.rArm.rotation.set(ra, 0, rz); this.lLeg.rotation.x = ll; this.rLeg.rotation.x = rl;

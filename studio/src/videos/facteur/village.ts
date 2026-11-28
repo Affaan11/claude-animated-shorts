@@ -2,6 +2,7 @@
 // Palette : tons intermédiaires (sauge, crème, terre cuite, bleu poudré, moutarde), quelques accents vifs (boîtes aux lettres, portes, fleurs).
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ctex, hash } from "./tex";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -128,7 +129,9 @@ export class House {
     bx(r, w + 0.1, 0.16, d + 0.1, trim, 0, 0.45 + h, 0);
     // pignon + toit
     const rh = w * 0.36, base = 0.45 + h, shape = new THREE.Shape(); shape.moveTo(-w / 2, 0); shape.lineTo(w / 2, 0); shape.lineTo(0, rh); shape.closePath();
-    const gab = add(r, new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false }), M(o.wall, 0.85, { map: rep(sidingTex(), 1 / 3, 1 / 3), side: THREE.DoubleSide }, "gab"), 0, base, -d / 2); gab.castShadow = true;
+    const gm = M(o.wall, 0.85, { map: rep(sidingTex(), 1 / 3, 1 / 3), side: THREE.DoubleSide }, "gab"); // pignons pleins (avant + arrière) + fond intérieur
+    for (const zz of [d / 2 - 0.01, -d / 2 + 0.01]) add(r, new THREE.ShapeGeometry(shape), gm, 0, base, zz).castShadow = true;
+    add(r, new THREE.ExtrudeGeometry(shape, { depth: d - 0.04, bevelEnabled: false }), gm, 0, base - 0.01, -d / 2 + 0.02);
     const L = Math.hypot(w / 2, rh) + 0.55, slope = Math.atan2(rh, w / 2), rm = M(o.roof, 0.8, { map: rep(shingleTex(), L / 1.6, (d + 1) / 1.6) }, `roof${o.roof}${w}`);
     for (const s of [-1, 1]) { const g = grp(r, s * (w / 4 - 0.05), base + rh / 2 + 0.12, 0); g.rotation.z = -s * slope; const pl = bx(g, L, 0.18, d + 1.0, rm, 0, 0, 0); pl.castShadow = true;
       bx(g, L, 0.22, 0.12, trim, 0, -0.04, (d + 1.0) / 2); bx(g, L, 0.22, 0.12, trim, 0, -0.04, -(d + 1.0) / 2); }
@@ -182,7 +185,7 @@ export class Village {
     const terr = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, map: rep(grassTex(), 90, 90), roughness: 0.95 })); terr.receiveShadow = true; p.add(terr);
     // montagnes
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.28 + hash(i, 101) * 0.3, r = 560 + hash(i, 102) * 160, H = 120 + hash(i, 103) * 150, R = 160 + hash(i, 104) * 70;
-      const g = new THREE.IcosahedronGeometry(1, 6), pp = g.attributes.position, cc: number[] = []; const rock = new THREE.Color("#7f8cb0"), dark = new THREE.Color("#5a6890"), snow = new THREE.Color("#ffffff"), forest = new THREE.Color("#4f8048");
+      const g0 = new THREE.IcosahedronGeometry(1, 6); g0.deleteAttribute("normal"); g0.deleteAttribute("uv"); const g = mergeVertices(g0), pp = g.attributes.position, cc: number[] = []; const rock = new THREE.Color("#7f8cb0"), dark = new THREE.Color("#5a6890"), snow = new THREE.Color("#ffffff"), forest = new THREE.Color("#4f8048");
       for (let k = 0; k < pp.count; k++) { let x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k); const nn = 1 + 0.18 * Math.sin(x * 5 + i) * Math.cos(z * 4 + y * 3) + 0.08 * Math.sin(x * 13 + z * 11); x *= nn; z *= nn; y = Math.max(0, y) * nn;
         pp.setXYZ(k, x * R, y * H - 4, z * R); const t = y, c = tmp.copy(forest).lerp(rock, sstep(0.15, 0.45, t)).lerp(dark, 0.3 * (0.5 + 0.5 * Math.sin(x * 9 + z * 7))); if (t > 0.68 + 0.08 * Math.sin(x * 11 + z * 9)) c.copy(snow); cc.push(c.r, c.g, c.b); }
       g.setAttribute("color", new THREE.Float32BufferAttribute(cc, 3)); g.computeVertexNormals();
@@ -263,6 +266,6 @@ export class Village {
     this.focus(V(0, 0, -6), 40);
   }
   /** recentre l'ombre portée du soleil sur une zone (net en gros plan, large en plan d'ensemble) */
-  focus(c: THREE.Vector3, r: number) { const s = this.sun, dir = V(0.62, 0.5, 0.6).normalize(); s.target.position.copy(c); s.position.copy(c).addScaledVector(dir, 200);
+  focus(c: THREE.Vector3, r: number, d?: THREE.Vector3) { const s = this.sun, dir = (d ?? V(0.62, 0.5, 0.6)).clone().normalize(); s.target.position.copy(c); s.position.copy(c).addScaledVector(dir, 200);
     const cam = s.shadow.camera; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 50; cam.far = 400; cam.updateProjectionMatrix(); s.target.updateMatrixWorld(); }
 }

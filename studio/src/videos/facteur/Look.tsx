@@ -11,7 +11,7 @@ import { Village, V, truck, groundH, basketball } from "./village";
 import { Actor, FAC, Expr, Pose } from "./chars";
 
 export const LOOK_FRAMES = 24;
-type View = { P: THREE.Vector3; T: THREE.Vector3; fov: number; focus: [THREE.Vector3, number]; who?: [string, number, number, number, Pose?][]; truck?: [number, number, number]; balls?: number[] };
+type View = { sunDir?: THREE.Vector3; P: THREE.Vector3; T: THREE.Vector3; fov: number; focus: [THREE.Vector3, number]; who?: [string, number, number, number, Pose?][]; truck?: [number, number, number]; balls?: number[] };
 const H = (x: number, z: number) => groundH(x, z);
 const EXPR: Expr[] = ["neutral", "suspicious", "shock", "happy", "sick", "laugh"];
 const heroAt = V(-1.2, 0, -5.2);
@@ -44,7 +44,7 @@ const VIEWS: View[] = [
   // 17 : le bébé
   { P: V(-1.1, 0.75, -2.6), T: V(-1.1, 0.55, -5.2), fov: 30, focus: [V(-1, 0, -5), 5], who: [["bebe", -1.1, -5.2, 0.2, { expr: "neutral" }]] },
   // 18, 19 : les basketteurs, les « verts »
-  { P: V(-10, 1.25, 2.2), T: V(-10, 1.6, 9), fov: 38, focus: [V(-10, 0, 8), 8], who: [["ballP", -10.6, 8.2, Math.PI, { expr: "focus", dribble: 0.3 }], ["ballF", -9.4, 8.0, Math.PI, { expr: "focus", dribble: 0.3 }]], balls: [0.55, 0.55] },
+  { sunDir: V(0.5, 0.62, -0.6), P: V(-10, 1.5, 0.8), T: V(-10, 1.9, 9), fov: 44, focus: [V(-10, 0, 8), 8], who: [["ballP", -10.6, 8.2, Math.PI, { expr: "focus", dribble: 0.25 }], ["ballF", -9.4, 8.0, Math.PI, { expr: "focus", dribble: 0.25 }]], balls: [0.25, 0.25] },
   { P: V(2.95, 1.4, 1.5), T: V(2.95, 1.0, -5), fov: 32, focus: [V(3, 0, -5), 8], who: [["vertP", 2.5, -5, -0.2, { expr: "laugh" }], ["vertF", 3.4, -4.8, -0.2, { expr: "laugh" }]] },
 ];
 
@@ -63,7 +63,7 @@ const Inner: React.FC = () => {
   const w = useMemo(build, []);
   const fx = useMemo(() => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.35, luminanceThreshold: 0.95, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7, levels: 8 });
-    return { bloom, tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), sat: new HueSaturationEffect({ saturation: 0.38 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
+    return { bloom, tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
       smaa: new SMAAEffect({ preset: SMAAPreset.ULTRA }), vig: new VignetteEffect({ offset: 0.3, darkness: 0.35 }) };
   }, []);
   const chain = useMemo(() => (
@@ -75,10 +75,10 @@ const Inner: React.FC = () => {
   useEffect(() => { gl.shadowMap.type = THREE.PCFSoftShadowMap; }, [gl]);
   const v = VIEWS[Math.min(f, VIEWS.length - 1)];
   scene.background = new THREE.Color("#5aa4ee"); scene.environment = env; scene.environmentIntensity = 0.16; scene.fog = new THREE.FogExp2("#cfe6f8", 0.0006);
-  w.vil.focus(v.focus[0], v.focus[1]);
+  w.vil.focus(v.focus[0], v.focus[1], v.sunDir);
   for (const a of Object.values(w.actors)) a.root.visible = false;
   for (const [k, x, z, yaw, pose] of v.who ?? []) { const a = w.actors[k]; a.root.visible = true; a.root.position.set(x, H(x, z) + (k === "jum1" || k === "jum2" ? 1.0 : 0.21), z); a.pose(0.4, { yaw, ...(pose ?? {}) }); }
-  w.balls.forEach((b, i) => { const k = v.balls?.[i]; b.visible = k !== undefined; if (k === undefined) return; const who = v.who!.filter(([n]) => n.startsWith("ball"))[i], a = w.actors[who[0]], hd = a.handR();
+  w.balls.forEach((b, i) => { const k = v.balls?.[i]; b.visible = k !== undefined; if (k === undefined) return; const who = v.who!.filter(([n]) => n.startsWith("ball"))[i], a = w.actors[who[0]], hd = a.handL();
     const gy = H(hd.x, hd.z) + 0.2 + 0.12; b.position.set(hd.x, hd.y - 0.14 + (gy - (hd.y - 0.14)) * k, hd.z); b.rotation.x = k * 3; });
   w.tr.visible = !!v.truck; if (v.truck) { w.tr.position.set(v.truck[0], 0, v.truck[2]); w.tr.rotation.y = 0; }
   const cam = camera as THREE.PerspectiveCamera;
