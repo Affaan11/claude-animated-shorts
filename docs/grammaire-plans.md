@@ -71,3 +71,10 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - Tremblement de caméra seulement **très léger et motivé** (chaque rebond de balle, impact, freinage).
 - Personnages : micro-actions qui racontent le texte (petit saut à chaque dribble, éclat de rire bras levés après un temps neutre, soupir, frissons de fièvre, saut de joie, épaules qui retombent, poings serrés…), avec **aucune interpénétration** (bras qui traversent un autre bras ou un objet).
 - Effets graphiques blancs qui soulignent : traits autour de la balle à l'impact, traits autour des cheveux sur « cheveux », traits ondulés du rire, de la fièvre…
+
+## Dialogues et onomatopées dans les sous-titres (décision du 2026-11-28, *Les Claps*)
+- Narration : un mot à la fois (règle ci-dessus).
+- **Dialogues** (répliques entre guillemets) : en MAJUSCULES, placés **au-dessus** de la narration, **légèrement penchés**, plusieurs mots à la fois (phrase entière si elle tient, sinon par morceaux) ; **contour coloré par personnage** (garçon = bleu, maman = rose…).
+- **Onomatopées** (CLAP, HUSS…) : un par un, en MAJUSCULES, **plus gros**, contour coloré (rouge pour CLAP).
+- **Toujours la voix du narrateur**, même pour les répliques des autres personnages (pas de seconde voix).
+- Nuit en extérieur : **nuit américaine** (bleutée mais très lisible).

@@ -3,6 +3,7 @@
 Seule voix utilisée : plus d'ElevenLabs (ancienne doc retirée le 2026-11-14).
 
 ## Voix off
+- **Une seule voix pour tout** (décision du 2026-11-28) : la voix clonée du narrateur dit aussi les répliques des autres personnages (maman, etc.).
 - **Fish Audio**, modèle `s1`, voix clonée de l'utilisateur « Narrateur Dramatique et Captivant » (`reference_id` dans
   `productions/mur-ep01/voix_ia/voix_ia.json` — copier ce fichier pour un nouvel épisode). Clé injectée par le proxy (aucune clé à saisir).
 - Script `SCRIPT_FISH.md` : **une phrase par ligne, chaque phrase précédée de sa balise** (vérifié par `--check`).

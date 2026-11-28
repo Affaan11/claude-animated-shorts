@@ -52,3 +52,13 @@ Devant la porte (plans 24-36) : varier l'espace et les angles (en pied, 3/4, bus
 - Herbe bien verte, route en béton à ligne jaune, trottoirs en dalles blanches, beaucoup d'arbres et de verdure ; quelques passants de jour.
 - Nuit : « nuit américaine », bleutée mais très lisible.
 - Détails partout (chambre : lampe de chevet, réveil, livre, posters… ; rue : boîtes aux lettres, bornes, vélos… ; couloir : cadres, tapis…).
+
+## Décisions utilisateur (2026-11-28)
+1. **Voix du narrateur pour tout** (y compris la réplique de la maman) — règle permanente, voir `docs/audio.md`.
+2. « taper dans ses mains » (pas « applaudir »).
+3. Héros : **nouveau garçon roux, sans moustache**. À partir du plan du lit (plan 2) jusqu'à la fin : **pyjama bleu nuit** à petites **étoiles jaunes** et **croissants de lune blancs** partout.
+4. CLAP : **juste la voix** (pas de bruitage d'applaudissement).
+5. Sous-titres des **dialogues** : au-dessus de la narration, **légèrement penchés**, en MAJUSCULES, contour bleu (garçon) / rose (maman), **plusieurs mots à la fois** (phrase entière si elle tient, sinon par morceaux). **CLAP** : un par un, plus gros, contour rouge.
+6. L'homme disparaît **instantanément** dans un nuage de poussière (le chapeau tombe).
+7. Détecteur de claps : boîtier avec micro et voyant éteint, « Zzz ».
+8. Plan final : **on ne voit jamais la source de lumière**, seulement le garçon ébloui, inondé d'un reflet très lumineux.
