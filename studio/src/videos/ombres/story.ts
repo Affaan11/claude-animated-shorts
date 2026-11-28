@@ -31,7 +31,7 @@ const CH = (k: SetK, a: Actor, p0: number[], p1: number[], fov: number, u: numbe
 
 export type World = { sets: Sets; actors: Record<string, Actor>; gh: Record<string, Actor>; sl: THREE.SpotLight; scene?: THREE.Scene; fill: THREE.PointLight; key: THREE.SpotLight; cam?: THREE.Camera };
 export type Grade = { sat: number; con: number; bri: number; bloom: number; bg: string; fog: string; fogD: number; env: number; snow: boolean };
-type Shot = { set: SetK; w: string; cam: (w: World, u: number, t: number) => Cam; st?: (w: World, u: number, t: number) => void; g?: Partial<Grade>; fr: string; dt?: number; sky?: string; sunK?: number; amb?: number; night?: boolean };
+type Shot = { set: SetK; w: string; cam: (w: World, u: number, t: number) => Cam; st?: (w: World, u: number, t: number) => void; g?: Partial<Grade>; fr: string; dt?: number; sky?: string; sunK?: number; amb?: number; night?: boolean; sf?: (w: World) => [number, number, number] };
 
 const KS = ["joel", "mere", "prof", "maire", "doc", "t1", "t2", "t3", "k1", "k2", "k3", "k4", "k6", "k7", "boulanger", "facteur", "meteo", "contraire"];
 const GHK = ["joel", "mere", "prof", "maire", "t1", "t2", "t3", "k3"];
@@ -106,16 +106,19 @@ const JOUT = (w: World, t: number, u: number, p: Pose = {}) => { CLEAR = SHADOWL
 
 export const SHOTS: Shot[] = [
   // ——— Dans cette ville, ton ombre fait ce que tu as vraiment envie de faire.
-  { w: "Dans cette ville", set: "RUE", g: DAY, fr: "Grue qui descend sur la rue bondée au soleil bas : des centaines d'ombres longues", cam: (_w, u) => G(at("RUE", 6, 26, 1), at("RUE", -5, 8, 0.5), at("RUE", -16, 0, 0), at("RUE", -19, 1, 0), 46, u),
-    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -10, 2.0, -16, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true }); } },
-  { w: "ton ombre fait", set: "RUE", g: DAY, fr: "Un homme en costume marche, raide ; sur la façade, son ombre danse", cam: (w, u) => { const a = w.actors.t3.root.position; return { P: a.clone().add(V(3.6 - 0.8 * u, 3.8, -0.9)), T: a.clone().add(V(-3.6, 0, 0.35)), fov: 46 }; },
-    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -16, 2.0, -20.5, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true, headPitch: -0.3 }); } },
-  { w: "vraiment envie", set: "RUE", g: DAY, fr: "Plus près de l'ombre qui danse sur le mur", cam: (w, u) => { const a = w.actors.t3.root.position; return { P: a.clone().add(V(0.6 - 0.8 * u, 4.6, -1.0)), T: a.clone().add(V(-4.6, 0, 0.45)), fov: 44 }; },
-    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -20.5, 2.0, -22, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true }); } },
+  { w: "Dans cette ville", set: "RUE", g: { ...DAY, bloom: 1.25 }, fr: "Accroche : plongée très rapide du ciel doré vers la rue bondée, soleil rasant, poussière lumineuse, ombres immenses", cam: (_w, u) => { const e = 1 - Math.pow(1 - u, 2.2);
+      return { P: at("RUE", 30 - 34 * e, 34 - 30 * e, 1.5 - 0.5 * e), T: at("RUE", -14 - 6 * e, 0.5 * e, 0.4), fov: 52 - 8 * e }; },
+    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -10, 2.0, -12, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true }); } },
+  { w: "ton ombre fait", set: "RUE", sf: (w) => { const a = w.actors.t3.root.position.clone().sub(O.RUE); return [a.x - 3, a.z, 9]; }, g: { ...DAY, bloom: 1.2 }, fr: "Au ras des pavés : la caméra file le long d'une ombre qui danse, la poussière brille dans le contre-jour", cam: (w, u) => { const a = w.actors.t3.root.position;
+      return { P: a.clone().add(V(-7.8 + 4.2 * u, 1.5 + 0.3 * u, 1.9)), T: a.clone().add(V(-5.2 + 3.6 * u, 0, 0.45)), fov: 46 }; },
+    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -12, 2.0, -14, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true }); } },
+  { w: "vraiment envie", set: "RUE", sf: (w) => { const a = w.actors.t3.root.position.clone().sub(O.RUE); return [a.x - 3, a.z, 9]; }, g: { ...DAY, bloom: 1.3 }, fr: "La caméra remonte l'ombre jusqu'à l'homme en costume, raide, en contre-jour doré ; derrière lui son ombre danse", cam: (w, u) => { const a = w.actors.t3.root.position, e = 0.3 * u + 0.7 * u * u * (3 - 2 * u);
+      return { P: a.clone().add(V(-3.2 + 0.6 * e, 0.4 + 1.3 * e, 1.6 - 0.4 * e)), T: a.clone().add(V(0.2, 0.3 + 1.2 * e, 0)), fov: 46 }; },
+    st: (w, u, t) => { CLEAR = SIDELANE; walk(w, "t3", "RUE", -14, 2.0, -15.4, 2.0, u, t, { expr: "neutral" }); shade(w, "t3", t, { cheer: true }); } },
   // ——— Pas ce que tu fais. Ce que tu veux.
   { w: "Pas ce que tu fais", set: "RUE", g: DAY, fr: "Une mère et son fils marchent sagement, main dans la main", cam: (w, u) => { const a = w.actors.t2.root.position; return { P: a.clone().add(V(2.5 - 1.5 * u, 1.1, 4.2)), T: a.clone().add(V(-0.5, 1.0, 0)), fov: 42 }; },
     st: (w, u, t) => { walk(w, "t2", "RUE", -2, 0.6, -4, 0.6, u, t, { expr: "neutral", armL: -0.25 }, 1.0); walk(w, "k3", "RUE", -2, 1.25, -4, 1.25, u, t, { expr: "neutral", armR: -0.25 }, 1.0); } },
-  { w: "Ce que tu veux", set: "RUE", g: DAY, fr: "Vue d'en haut : l'ombre du petit lâche la main de sa mère et part en courant", cam: (w) => { const a = w.actors.t2.root.position; return { P: a.clone().add(V(0.5, 9, 4.5)), T: a.clone().add(V(-3.5, 0, -1.2)), fov: 46 }; },
+  { w: "Ce que tu veux", set: "RUE", sf: () => [-7, 1, 10], g: DAY, fr: "Vue d'en haut : l'ombre du petit lâche la main de sa mère et part en courant", cam: (w) => { const a = w.actors.t2.root.position; return { P: a.clone().add(V(0.5, 9, 4.5)), T: a.clone().add(V(-3.5, 0, -1.2)), fov: 46 }; },
     st: (w, u, t) => { walk(w, "t2", "RUE", -4, 0.6, -5.5, 0.6, u, t, { expr: "neutral", armL: -0.25 }, 1.0); const k = walk(w, "k3", "RUE", -4, 1.25, -5.5, 1.25, u, t, { expr: "neutral", armR: -0.25 }, 1.0);
       shade(w, "k3", t * 1.6, { walk: 2.2, armsUp: 0.5 * sm(u * 3) }, { dp: V(-0.2 - 4.5 * sm(u), 0, 1.0 + 1.5 * sm(u)), yaw: k.root.rotation.y + 0.5 }); } },
   // ——— Mon prof de maths parle des fractions avec passion. Son ombre, elle, dort sur le bureau.
@@ -139,12 +142,12 @@ export const SHOTS: Shot[] = [
   { w: "Son ombre l'a froissé", set: "MAI", g: IN, fr: "Sur le mur, son ombre froisse le dessin et le jette", cam: (_w, u) => G(at("MAI", -1.6, 1.6, 2.8), at("MAI", -2.0, 1.6, 2.6), at("MAI", -5.2, 1.5, 1.2), at("MAI", -5.4, 1.5, 1.3), 46, u),
     st: (w, u, t) => { kitchen(w, t); mereShadow(w, t, u); } },
   // ——— Ici, personne ne peut mentir. Enfin, pas en plein soleil.
-  { w: "Ici, personne", set: "RUE", g: DAY, fr: "Deux voisins se serrent la main en souriant ; leurs ombres se tournent le dos", cam: (_w, u) => G(at("RUE", -9.8, 1.7, 3.5), at("RUE", -11, 1.6, 2.8), at("RUE", -11.5, 1.3, -4.6), at("RUE", -12, 1.3, -4.8), 42, u),
+  { w: "Ici, personne", set: "RUE", sf: () => [-13, -4, 9], g: DAY, fr: "Deux voisins se serrent la main en souriant ; leurs ombres se tournent le dos", cam: (_w, u) => G(at("RUE", -9.8, 1.7, 3.5), at("RUE", -11, 1.6, 2.8), at("RUE", -11.5, 1.3, -4.6), at("RUE", -12, 1.3, -4.8), 42, u),
     st: (w, _u, t) => { const a = put(w, "t1", "RUE", -11.8, 0, -4.0, Math.PI / 2), b = put(w, "t3", "RUE", -10.9, 0, -4.0, -Math.PI / 2); a.pose(t, { expr: "happy", reach: 0.45 }); b.pose(t, { expr: "happy", reach: 0.45 });
       shade(w, "t1", t, { expr: "angry", armL: -0.2, armR: -0.2 }, { yaw: -Math.PI / 2 }); shade(w, "t3", t, { expr: "angry" }, { yaw: Math.PI / 2 }); } },
   { w: "Enfin, pas en plein soleil", set: "RUE", g: DAY, fr: "La caméra lève les yeux vers le soleil bas au bout de la rue", cam: (_w, u) => G(at("RUE", -16, 1.8, 1), at("RUE", -18, 2.4, 0.6), at("RUE", 10, 2, 0), at("RUE", 40, 16, 10), 46, u) },
   // ——— Alors les gens se parlent dos à la lumière.
-  { w: "Alors les gens", set: "RUE", g: DAY, fr: "En terrasse, tout le monde tourne le dos au soleil ; leurs ombres s'étirent devant eux", cam: (_w, u) => G(at("RUE", -20, 1.3, -3.2), at("RUE", -19, 1.2, -3.6), at("RUE", -13, 1.0, -5.6), at("RUE", -13, 1.0, -5.6), 44, u),
+  { w: "Alors les gens", set: "RUE", sf: () => [-14, -5.5, 9], g: DAY, fr: "En terrasse, tout le monde tourne le dos au soleil ; leurs ombres s'étirent devant eux", cam: (_w, u) => G(at("RUE", -20, 1.3, -3.2), at("RUE", -19, 1.2, -3.6), at("RUE", -13, 1.0, -5.6), at("RUE", -13, 1.0, -5.6), 44, u),
     st: (w, _u, t) => { for (const [k, x, z] of [["t1", -13.4, -5.1], ["t2", -12.6, -6.1], ["k6", -11.4, -5.2], ["contraire", -10.6, -6.0]] as [string, number, number][]) put(w, k, "RUE", x, 0.32, z, -Math.PI / 2).pose(t, { sit: true, expr: "smile", talk: Math.sin(t * 2 + x) > 0.3, headYaw: (z < -5.5 ? 0.5 : -0.5) }); } },
   // ——— Les rendez-vous amoureux se font la nuit.
   { w: "Les rendez-vous", set: "RUE", g: NIGHT, night: true, sunK: 0, amb: 0.35, sky: NSKY, fr: "Nuit : un couple main dans la main, dans le noir entre deux réverbères", cam: (_w, u) => G(at("RUE", -4, 1.4, 1.5), at("RUE", -5, 1.4, 1.0), at("RUE", -8.5, 1.3, 4.3), at("RUE", -8.5, 1.3, 4.3), 44, u),
@@ -182,27 +185,27 @@ export const SHOTS: Shot[] = [
   // ——— Mais ce matin, en sortant de chez moi, il y avait quelque chose à mes pieds.
   { w: "Mais ce matin", set: "RUE", g: DAY, fr: "Matin : Joël sort de chez lui, soleil rasant", cam: (_w, u) => G(at("RUE", JX + 3.5, 1.6, 6.0), at("RUE", JX + 2.6, 1.5, 5.4), at("RUE", JX, 1.3, -4.0), at("RUE", JX, 1.2, -1.0), 44, u),
     st: (w, u, t) => { walk(w, "joel", "RUE", JX, -6.2, JX, JZ - 1.0, u, t, { expr: "neutral" }, 1.0); } },
-  { w: "il y avait quelque chose", set: "RUE", g: DAY, fr: "Au ras du sol : quelque chose de sombre s'étire à ses pieds", cam: (_w, u) => G(at("RUE", JX + 0.6, 0.45, JZ + 2.4), at("RUE", JX + 0.3, 0.4, JZ + 2.0), at("RUE", JX - 0.8, 0.12, JZ - 0.1), at("RUE", JX - 1.2, 0.1, JZ), 46, u),
+  { w: "il y avait quelque chose", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Au ras du sol : quelque chose de sombre s'étire à ses pieds", cam: (_w, u) => G(at("RUE", JX + 0.6, 0.45, JZ + 2.4), at("RUE", JX + 0.3, 0.4, JZ + 2.0), at("RUE", JX - 0.8, 0.12, JZ - 0.1), at("RUE", JX - 1.2, 0.1, JZ), 46, u),
     st: (w, u, t) => { JOUT(w, t, u, { headPitch: 0.5 * u }); shade(w, "joel", t, {}, { sy: 0.03 + 0.25 * sm(u) }); } },
   // ——— Une ombre. La mienne.
-  { w: "Une ombre", set: "RUE", g: DAY, fr: "Son ombre pousse, longue, sur les pavés", cam: (_w, u) => G(at("RUE", JX + 2.6, 4.2, JZ + 0.3), at("RUE", JX + 2.2, 5.0, JZ + 0.3), at("RUE", JX - 3.2, 0, JZ + 0.35), at("RUE", JX - 3.8, 0, JZ + 0.4), 44, u),
+  { w: "Une ombre", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Son ombre pousse, longue, sur les pavés", cam: (_w, u) => G(at("RUE", JX + 2.6, 4.2, JZ + 0.3), at("RUE", JX + 2.2, 5.0, JZ + 0.3), at("RUE", JX - 3.2, 0, JZ + 0.35), at("RUE", JX - 3.8, 0, JZ + 0.4), 44, u),
     st: (w, u, t) => { JOUT(w, t, u, { headPitch: 0.5 }); shade(w, "joel", t, {}, { sy: 0.28 + 0.72 * sm(u * 1.3) }); } },
-  { w: "La mienne", set: "RUE", g: DAY, fr: "Gros plan Joël, sidéré", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(0.6, -0.5, 2.6)), h.clone().add(V(0.5, -0.45, 2.2)), h.clone().add(V(0, -0.1, 0)), h.clone().add(V(0, -0.1, 0)), 40, u); },
+  { w: "La mienne", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Gros plan Joël, sidéré", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(0.6, -0.5, 2.6)), h.clone().add(V(0.5, -0.45, 2.2)), h.clone().add(V(0, -0.1, 0)), h.clone().add(V(0, -0.1, 0)), 40, u); },
     st: (w, _u, t) => { JOUT(w, t, 0, { expr: "worried", headPitch: 0.45 }); shade(w, "joel", t, {}); } },
   // ——— J'ai levé la main. Elle n'a pas bougé.
-  { w: "J'ai levé la main", set: "RUE", g: DAY, fr: "Joël lève la main ; au sol, son ombre reste immobile", cam: (_w, u) => G(at("RUE", JX + 3.0, 3.0, JZ + 0.9), at("RUE", JX + 2.6, 3.2, JZ + 0.8), at("RUE", JX - 2.5, 0.4, JZ + 0.2), at("RUE", JX - 2.5, 0.4, JZ + 0.2), 46, u),
+  { w: "J'ai levé la main", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Joël lève la main ; au sol, son ombre reste immobile", cam: (_w, u) => G(at("RUE", JX + 3.0, 3.0, JZ + 0.9), at("RUE", JX + 2.6, 3.2, JZ + 0.8), at("RUE", JX - 2.5, 0.4, JZ + 0.2), at("RUE", JX - 2.5, 0.4, JZ + 0.2), 46, u),
     st: (w, u, t) => { JOUT(w, t, u, { expr: "worried", armR: -2.7 * sm(u * 2.5), headPitch: 0.35 }); shade(w, "joel", t, {}); } },
-  { w: "Elle n'a pas bougé", set: "RUE", g: DAY, fr: "Plus près de l'ombre : pas un geste", cam: (_w, u) => G(at("RUE", JX - 2.2, 2.6, JZ + 1.8), at("RUE", JX - 2.6, 2.3, JZ + 1.5), at("RUE", JX - 4.0, 0, JZ + 0.4), at("RUE", JX - 4.2, 0, JZ + 0.45), 44, u),
+  { w: "Elle n'a pas bougé", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Plus près de l'ombre : pas un geste", cam: (_w, u) => G(at("RUE", JX - 2.2, 2.6, JZ + 1.8), at("RUE", JX - 2.6, 2.3, JZ + 1.5), at("RUE", JX - 4.0, 0, JZ + 0.4), at("RUE", JX - 4.2, 0, JZ + 0.45), 44, u),
     st: (w, _u, t) => { JOUT(w, t, 0, { expr: "worried", armR: -2.7 }); shade(w, "joel", t, {}); } },
   // ——— Elle ne fait pas ce que je veux. Elle montre quelque chose du doigt. Derrière moi.
-  { w: "Elle ne fait pas", set: "RUE", g: DAY, fr: "Joël baisse lentement la main, inquiet", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(-1.8, -0.3, 2.2)), h.clone().add(V(-1.5, -0.25, 1.9)), h.clone().add(V(0, -0.2, 0)), h.clone().add(V(0, -0.2, 0)), 42, u); },
+  { w: "Elle ne fait pas", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Joël baisse lentement la main, inquiet", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(-1.8, -0.3, 2.2)), h.clone().add(V(-1.5, -0.25, 1.9)), h.clone().add(V(0, -0.2, 0)), h.clone().add(V(0, -0.2, 0)), 42, u); },
     st: (w, u, t) => { JOUT(w, t, u, { expr: "scared", armR: -2.7 * (1 - sm(u)), headPitch: 0.3 }); shade(w, "joel", t, {}); } },
-  { w: "Elle montre quelque chose", set: "RUE", g: DAY, fr: "Au sol, l'ombre se retourne et tend le bras vers l'arrière", cam: (_w, u) => G(at("RUE", JX + 1.6, 5.5, JZ + 0.6), at("RUE", JX + 1.2, 6.0, JZ + 0.5), at("RUE", JX - 3.6, 0, JZ + 0.4), at("RUE", JX - 3.6, 0, JZ + 0.2), 44, u),
+  { w: "Elle montre quelque chose", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Au sol, l'ombre se retourne et tend le bras vers l'arrière", cam: (_w, u) => G(at("RUE", JX + 1.6, 5.5, JZ + 0.6), at("RUE", JX + 1.2, 6.0, JZ + 0.5), at("RUE", JX - 3.6, 0, JZ + 0.4), at("RUE", JX - 3.6, 0, JZ + 0.2), 44, u),
     st: (w, u, t) => { JOUT(w, t, u, { expr: "scared" }); shade(w, "joel", t, { point: 0.15 - 0.15 * (1 - sm(u * 1.6)) * 0 }, { yaw: Math.PI * sm(u * 2) }); w.gh.joel.rArm.rotation.x = -1.6 * sm(u * 2 - 0.4); } },
-  { w: "Derrière moi", set: "RUE", g: DAY, fr: "La caméra suit le doigt de l'ombre : derrière Joël, la porte de chez lui, entrouverte", cam: (_w, u) => G(at("RUE", JX + 0.8, 1.7, JZ + 1.6), at("RUE", JX + 0.6, 1.8, JZ + 0.6), at("RUE", JX, 1.5, -4), at("RUE", JX, 1.6, -7), 44, u),
+  { w: "Derrière moi", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "La caméra suit le doigt de l'ombre : derrière Joël, la porte de chez lui, entrouverte", cam: (_w, u) => G(at("RUE", JX + 0.8, 1.7, JZ + 1.6), at("RUE", JX + 0.6, 1.8, JZ + 0.6), at("RUE", JX, 1.5, -4), at("RUE", JX, 1.6, -7), 44, u),
     st: (w, _u, t) => { JOUT(w, t, 1, { expr: "scared" }); const g = shade(w, "joel", t, {}, { yaw: Math.PI }); g.rArm.rotation.x = -1.6; } },
   // ——— Je ne me suis pas retourné.
-  { w: "Je ne me suis pas", set: "RUE", g: DAY, fr: "Très gros plan : Joël, figé, les yeux écarquillés", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(0.2, -0.1, 2.0)), h.clone().add(V(0.15, -0.1, 1.5)), h.clone().add(V(0, -0.05, 0)), h.clone().add(V(0, -0.05, 0)), 38, u); },
+  { w: "Je ne me suis pas", set: "RUE", sf: () => [JX - 3, JZ, 8], g: DAY, fr: "Très gros plan : Joël, figé, les yeux écarquillés", cam: (w, u) => { const h = headOf(J(w)); return G(h.clone().add(V(0.2, -0.1, 2.0)), h.clone().add(V(0.15, -0.1, 1.5)), h.clone().add(V(0, -0.05, 0)), h.clone().add(V(0, -0.05, 0)), 38, u); },
     st: (w, _u, t) => { JOUT(w, t, 1, { expr: "scared", headPitch: 0 }); const g = shade(w, "joel", t, {}, { yaw: Math.PI }); g.rArm.rotation.x = -1.6; } },
   // ——— Parce que dans toute la rue, les ombres des gens se sont arrêtées. Et une par une, elles se sont tournées vers moi.
   { w: "Parce que dans toute la rue", set: "RUE", g: DAY, fr: "Vue haute : la rue bondée, les passants marchent… mais leurs ombres ne les suivent plus", cam: (_w, u) => G(at("RUE", JX + 16, 14, JZ + 1), at("RUE", JX + 12, 12, JZ + 0.5), at("RUE", JX - 8, 0, JZ), at("RUE", JX - 8, 0, JZ), 46, u),
@@ -241,6 +244,9 @@ export const applyShot = (w: World, i: number, u: number, t: number, _cam: THREE
   LAMPM.emissiveIntensity = s.night ? 4 : 0.25; m.lamp.emissiveIntensity = s.night ? 4 : 1.2; m.lampL.intensity = 0;
   w.fill.intensity = 0; w.key.intensity = 0;
   s.st?.(w, u, t);
+  { const sun = m.suns.find(([l]) => l.parent === S.g.RUE)![0], f = s.sf?.(w) ?? [0, 0, 50], c = sun.shadow.camera as THREE.OrthographicCamera;   // ombres nettes : zone d'ombre recentrée sur l'action
+    sun.target.position.set(f[0], 0, f[1]); sun.position.set(f[0] + 46, 15, f[1] - 5); if (c.right !== f[2]) { c.left = c.bottom = -f[2]; c.right = c.top = f[2]; c.updateProjectionMatrix(); } sun.target.updateMatrixWorld(); }
+  { const day = s.set === "RUE" && !s.night && s.sunK === undefined; m.dust.visible = day; m.flare.visible = day; if (day) { m.dust.position.set(Math.sin(t * 0.13) * 0.6 - t * 0.25 % 8, Math.sin(t * 0.4) * 0.15, Math.cos(t * 0.11) * 0.4); m.dust.rotation.y = Math.sin(t * 0.05) * 0.02; } }
   if (s.set === "RUE") { const skip = walkers(w, t); if (i >= I_FREEZE) { const tf = START[I_FREEZE] / FPS + 0.5; const tt = Math.max(0, (t - T_TURN0()) / Math.max(0.5, T_END() - T_TURN0()));
       if (t > tf) decals(w, t, tf, tt); void skip; } }
   if (s.set === "PL") m.walkPL.set(t, (x, z) => z < -2 && z > -20);

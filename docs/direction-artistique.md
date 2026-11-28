@@ -13,6 +13,7 @@ Valeurs chiffrées complètes : `docs/STYLE_ARTISTIQUE.md` ; référence n° 2 :
 - **~59 sous-plans** de 1 à 2,5 s (~1 s dans le final), coupes calées sur les mots (`CUTS` dans `story.ts`, coupe 2 images avant le mot).
 - Caméras variées : zoom éclair (`snap`), drones rasants (`droneLow`) révélant plusieurs monstres, ras du sol, gros plans de détails,
   travellings latéraux, plongées ; tremblement léger aux moments de stress.
+- **Les 10 premières secondes priment sur tout** (retour utilisateur du 2026-11-28, après l'échec du Château ép. 1 : début lent, château de départ peu beau) : images belles et spectaculaires dès la 1re image (lumière dorée/rasante, bloom, halo du soleil, poussière lumineuse, couleurs saturées), mouvements de caméra rapides (plongée du ciel, glissé au ras du sol, contre-jour), jamais un plan statique ou un décor pauvre au début. Vérifier ces 10 s en images fixes avant tout rendu.
 - **Accroche** : plan large du héros → zoom rapide sur la tête au 1er mot → dézoom qui révèle le monstre à la fin de la phrase.
 - **Flashs** de 2 images seulement (noir/blanc) sur les mots-chocs, jamais longs.
 - **Carton final** : fond propre à la série (*Le Mur* : labyrinthe vu d'en haut + sirène rouge pulsante, lente descente ; `mur/MazeTop.tsx`),

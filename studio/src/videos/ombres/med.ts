@@ -173,7 +173,7 @@ export class Med {
   suns: [THREE.DirectionalLight, number][] = []; hemis: [THREE.HemisphereLight, number][] = []; skies: THREE.MeshBasicMaterial[] = []; labels: Record<string, THREE.Sprite> = {}; parent!: THREE.Object3D; root!: THREE.Object3D;
   crowd!: Crowd; gulls!: Gulls; gullBase: THREE.Vector3[] = []; lamp!: THREE.MeshStandardMaterial; lampL!: THREE.PointLight; dusk!: THREE.Texture; day!: THREE.Texture;
   boardM!: THREE.MeshStandardMaterial; boards: Record<string, THREE.Texture> = {}; tvScreen!: THREE.MeshStandardMaterial; chips: THREE.Group[] = []; sofa!: THREE.Group;
-  props: Record<string, THREE.Group> = {}; decals!: ShadowDecals; busPeople: [number, number, number][] = []; walk!: Walkers; walkPL!: Walkers; ring!: Walkers; score!: THREE.MeshStandardMaterial; scores: THREE.Texture[] = []; stage!: THREE.Group; mics: THREE.Group[] = [];
+  props: Record<string, THREE.Group> = {}; dust!: THREE.Points; flare!: THREE.Sprite; decals!: ShadowDecals; busPeople: [number, number, number][] = []; walk!: Walkers; walkPL!: Walkers; ring!: Walkers; score!: THREE.MeshStandardMaterial; scores: THREE.Texture[] = []; stage!: THREE.Group; mics: THREE.Group[] = [];
   /** étiquette (texte flottant) créée à la demande */
   lab(key: string, text: string, col = "#ffffff", w = 2.4) { let s = this.labels[key]; if (!s) { s = label(text, col, w); this.root.add(s); this.labels[key] = s; } return s; }
   constructor(g: Record<string, THREE.Group>, root: THREE.Object3D) {
@@ -228,6 +228,14 @@ export class Med {
     // ================= rue stylée (axe x) : pierre claire, auvents, réverbères, platanes ; la mer et le phare au bout (x > 62)
     { const p = g.RUE; sun(p, V(46, 15, -5), 3.4, 50); sky(p);   // soleil bas : ombres longues (épisode « Les Ombres »)
       this.decals = new ShadowDecals(400); p.add(this.decals.root);
+      // poussière dorée en suspension dans le soleil rasant + halo du soleil (accroche : images lumineuses dès la 1re seconde)
+      { const n = 1400, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([-46 + hash(i, 31) * 56, 0.2 + hash(i, 32) * 7, -6 + hash(i, 33) * 12], i * 3);
+        const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        const dt = ctex("dustDot", 64, 64, (q) => { const gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.35, "rgba(255,200,120,0.6)"); gr.addColorStop(1, "rgba(255,160,60,0)"); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); });
+        this.dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: dt, size: 0.09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(2.2, 1.7, 1.1) })); this.dust.frustumCulled = false; this.dust.visible = false; p.add(this.dust);
+        const ft = ctex("sunFlare", 256, 256, (q) => { const gr = q.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,240,1)"); gr.addColorStop(0.08, "rgba(255,240,200,0.95)"); gr.addColorStop(0.3, "rgba(255,190,110,0.35)"); gr.addColorStop(1, "rgba(255,140,60,0)"); q.fillStyle = gr; q.fillRect(0, 0, 256, 256);
+          q.globalCompositeOperation = "lighter"; q.fillStyle = "rgba(255,220,170,0.25)"; q.fillRect(0, 124, 256, 8); q.fillRect(124, 0, 8, 256); });
+        this.flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: new THREE.Color(1.6, 1.3, 1.0) })); this.flare.position.set(184, 60, -20); this.flare.scale.set(70, 70, 1); this.flare.visible = false; p.add(this.flare); }
       plane(p, 404, 400, M("#d8ccb8", 0.95), -150, -0.02, 0, -Math.PI / 2); plane(p, 140, 7, M("#ffffff", 0.85, rep(cobbleTex(), 46, 2.4)), -8, 0.005, 0, -Math.PI / 2);
       for (const s of [-1, 1]) { bx(p, 140, 0.16, 3.2, M("#e2d8c6", 0.85, rep(stoneTex(), 40, 1)), -8, 0.08, s * 5.1, 0, 0.02); bx(p, 140, 0.18, 0.2, M("#c8bca8", 0.8), -8, 0.09, s * 3.55, 0, 0.01); }
       const ws = [9.4, 8.6, 10, 9, 8.8];
