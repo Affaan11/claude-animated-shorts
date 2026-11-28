@@ -63,7 +63,7 @@ export const CAST: Record<string, Spec> = {
   factrice: { name: "factrice", skin: "#e8b890", top: "#2a5cb8", topDark: "#1c4490", sleeve: "#2a5cb8", pants: "#2a3a6a", shoes: "#111111", style: "uniform", hair: "cap", hairCol: "#3a2416", capCol: "#f2c230" },
   // « Tu as tort » : Joël (d'après l'avatar fourni : chemise blanche, barbe de trois jours, sourcils froncés), sa mère,
   // Madame Contraire (championne), présentateur météo, facteur
-  joel: { name: "joel", skin: "#ecc19c", top: "#f6f6f4", topDark: "#d4d4d2", sleeve: "#f6f6f4", pants: "#17171b", shoes: "#111114", style: "shirt", hair: "joel", hairCol: "#1e140e", stubble: "#3a2a1e", grumpy: true },
+  joel: { name: "nar", skin: "#f6d2b4", top: "#f2a91c", topDark: "#c9850e", sleeve: "#f2a91c", pants: "#23304a", shoes: "#f4f4f4", style: "hoodie", hair: "messy", hairCol: "#a8481e" },   // Les Ombres : nouveau narrateur (sweat moutarde, cheveux roux en bataille) — ce n'est plus Joël de « Tu as tort »
   hutt: { name: "hutt", skin: "#ecc19c", top: "#f6f6f4", topDark: "#d4d4d2", sleeve: "#f6f6f4", pants: "#17171b", shoes: "#111114", style: "shirt", hair: "joel", hairCol: "#1e140e", stubble: "#3a2a1e", grumpy: true },
   doc: { name: "doc", skin: "#f0c8a8", top: "#f8f8f6", topDark: "#dcdcd8", sleeve: "#f8f8f6", pants: "#2a3a5a", shoes: "#1a1a1a", style: "jacket", hair: "short", hairCol: "#6a5a4a", glasses: true },
   mere: { name: "mere", skin: "#f2c8a4", top: "#2ab4a0", topDark: "#1a8a7a", sleeve: "#2ab4a0", pants: "#3a3f5a", shoes: "#f4f4f4", style: "cardigan", inner: "#fff4e0", hair: "bun", hairCol: "#9a948c" },
