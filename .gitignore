@@ -96,3 +96,8 @@ productions/facteur-ep01/voix/*.log
 productions/facteur-ep01/final/
 productions/facteur-ep01/render/chunks/
 productions/facteur-ep01/render/*.log
+productions/claps-ep01/voix/raw/
+productions/claps-ep01/voix/*.log
+productions/claps-ep01/final/
+productions/claps-ep01/render/chunks/
+productions/claps-ep01/render/*.log
