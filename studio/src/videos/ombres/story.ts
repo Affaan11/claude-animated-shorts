@@ -214,7 +214,7 @@ export const SHOTS: Shot[] = [
     st: (w, _u, t) => { JOUT(w, t, 1, { expr: "scared" }); } },
   { w: "Et une par une", set: "RUE", g: DAY, fr: "Les ombres pivotent une à une, comme des aiguilles, vers Joël", cam: (_w, u) => G(at("RUE", JX + 7, 13, JZ - 1), at("RUE", JX + 4, 15, JZ), at("RUE", JX - 4, 0, JZ), at("RUE", JX - 2, 0, JZ), 46, u),
     st: (w, _u, t) => { JOUT(w, t, 1, { expr: "scared" }); } },
-  { w: "elles se sont tournées", set: "RUE", g: DAY, fr: "Plongée sur Joël : toutes les ombres de la rue pointent vers lui", cam: (_w, u) => G(at("RUE", JX + 0.5, 9, JZ + 2), at("RUE", JX + 0.2, 6, JZ + 1.2), at("RUE", JX, 0.5, JZ), at("RUE", JX, 0.8, JZ), 48, u, 44),
+  { w: "elles se sont tournées", set: "RUE", g: DAY, fr: "Plongée sur les ombres qui convergent vers Joël, puis coup de zoom jusqu'à son visage terrifié : coupe sèche", cam: (w, u) => { const h = headOf(J(w)), e = u * u * (1.6 - 0.6 * u); return { P: at("RUE", JX + 0.6, 10, JZ + 1.6).lerp(h.clone().add(V(0.35, -0.05, 1.5)), e), T: at("RUE", JX - 1, 0, JZ).lerp(h.clone().add(V(0, -0.05, 0)), Math.min(1, e * 1.15)), fov: 48 - 10 * e }; },   // fin nerveuse : plongée sur les ombres qui convergent puis coup de zoom sur le visage terrifié, coupe sèche
     st: (w, _u, t) => { JOUT(w, t, 1, { expr: "scared", headPitch: -0.4 }); } },
 ];
 const T_TURN0 = () => TW("Et une par une"), T_END = () => W[W.length - 1].e;

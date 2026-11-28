@@ -13,6 +13,7 @@ Valeurs chiffrées complètes : `docs/STYLE_ARTISTIQUE.md` ; référence n° 2 :
 - **~59 sous-plans** de 1 à 2,5 s (~1 s dans le final), coupes calées sur les mots (`CUTS` dans `story.ts`, coupe 2 images avant le mot).
 - Caméras variées : zoom éclair (`snap`), drones rasants (`droneLow`) révélant plusieurs monstres, ras du sol, gros plans de détails,
   travellings latéraux, plongées ; tremblement léger aux moments de stress.
+- **Fin courte et nerveuse** (retour utilisateur du 2026-11-28 : ~10 % des spectateurs partent dans les 2-3 dernières secondes) : dernière phrase courte, dernier plan en mouvement qui accélère (coup de zoom, plongée) et coupe sèche 0,2 s après la dernière syllabe ; jamais de plan qui traîne ni de silence final.
 - **Les 10 premières secondes priment sur tout** (retour utilisateur du 2026-11-28, après l'échec du Château ép. 1 : début lent, château de départ peu beau) : images belles et spectaculaires dès la 1re image (lumière dorée/rasante, bloom, halo du soleil, poussière lumineuse, couleurs saturées), mouvements de caméra rapides (plongée du ciel, glissé au ras du sol, contre-jour), jamais un plan statique ou un décor pauvre au début. Vérifier ces 10 s en images fixes avant tout rendu.
 - **Accroche** : plan large du héros → zoom rapide sur la tête au 1er mot → dézoom qui révèle le monstre à la fin de la phrase.
 - **Flashs** de 2 images seulement (noir/blanc) sur les mots-chocs, jamais longs.
