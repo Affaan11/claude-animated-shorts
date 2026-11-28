@@ -49,16 +49,26 @@ export const binoculars = () => { const g = grp(), m = M("#22262c", 0.4, { metal
   for (const x of [-0.06, 0.06]) { cyl(g, 0.04, 0.045, 0.14, m, x, 0, 0, 14).rotation.x = Math.PI / 2; add(g, new THREE.CircleGeometry(0.035, 14), M("#6aa0d0", 0.05, { metalness: 0.5 }, "lens"), x, 0, 0.071, false); }
   bx(g, 0.06, 0.04, 0.06, m, 0, 0, 0); return g; };
 /** poussette (le bébé moustachu s'assoit dedans) */
-export const stroller = () => { const g = grp(), c = M("#3e8a8a", 0.6, {}, "strol"), f = M("#2a2a2e", 0.4, { metalness: 0.6 }, "strolF");
-  bx(g, 0.5, 0.3, 0.75, c, 0, 0.55, 0, 0.08); const hood = add(g, new THREE.SphereGeometry(0.33, 16, 10, 0, Math.PI, 0, Math.PI / 2), M("#3e8a8a", 0.6, { side: THREE.DoubleSide }, "strolH"), 0, 0.7, -0.22); hood.rotation.y = Math.PI / 2; hood.scale.set(1, 1.1, 0.8);
-  for (const [x, z] of [[-0.24, -0.3], [0.24, -0.3], [-0.24, 0.3], [0.24, 0.3]]) { const w = add(g, new THREE.TorusGeometry(0.1, 0.03, 6, 16), f, x, 0.1, z); w.rotation.y = Math.PI / 2; }
-  cyl(g, 0.02, 0.02, 0.9, f, 0, 0.75, 0.55).rotation.x = -0.6; cyl(g, 0.02, 0.02, 0.5, f, 0, 1.1, 0.78).rotation.z = Math.PI / 2; return g; };
+export const stroller = () => { const g = grp(), c = M("#3e8a8a", 0.6, { sheen: 1, sheenColor: new THREE.Color("#cfeee8") }, "strol"), cd = M("#2f6e6e", 0.6, {}, "strolD"), f = M("#2a2a2e", 0.35, { metalness: 0.7 }, "strolF"), wh = M("#1d1d20", 0.7, {}, "strolW");
+  // nacelle : fond + 4 parois matelassées (le bébé s'assoit dedans, rien ne dépasse sauf la tête et le haut du buste)
+  const seat = grp(g, 0, 0.5, 0); bx(seat, 0.5, 0.06, 0.62, cd, 0, 0, 0, 0.02);
+  bx(seat, 0.06, 0.36, 0.62, c, -0.25, 0.18, 0, 0.03); bx(seat, 0.06, 0.36, 0.62, c, 0.25, 0.18, 0, 0.03); bx(seat, 0.5, 0.42, 0.06, c, 0, 0.21, 0.3, 0.03); bx(seat, 0.5, 0.26, 0.06, c, 0, 0.13, -0.3, 0.03);
+  for (const x of [-0.25, 0.25]) bx(seat, 0.075, 0.05, 0.64, cd, x, 0.37, 0, 0.02);
+  // capote repliée derrière la tête (côté poignée, +z)
+  for (let i = 0; i < 4; i++) { const h = add(seat, new THREE.TorusGeometry(0.27 - i * 0.015, 0.035, 8, 20, Math.PI), i % 2 ? cd : c, 0, 0.36, 0.3 - i * 0.05); h.rotation.set(-0.35 - i * 0.18, 0, 0); h.scale.set(1, 0.9, 1); }
+  // châssis + roues
+  for (const x of [-0.27, 0.27]) { const l1 = cyl(g, 0.015, 0.015, 0.75, f, x, 0.3, -0.12, 8); l1.rotation.x = 0.55; const l2 = cyl(g, 0.015, 0.015, 0.75, f, x, 0.3, 0.12, 8); l2.rotation.x = -0.55;
+    for (const z of [-0.33, 0.33]) { const w = add(g, new THREE.TorusGeometry(0.09, 0.028, 8, 18), wh, x + Math.sign(x) * 0.03, 0.1, z); w.rotation.y = Math.PI / 2; add(g, new THREE.CylinderGeometry(0.03, 0.03, 0.06, 10).rotateZ(Math.PI / 2), f, x + Math.sign(x) * 0.03, 0.1, z); } }
+  // poignée derrière
+  for (const x of [-0.22, 0.22]) { const p = cyl(g, 0.016, 0.016, 0.62, f, x, 0.85, 0.48, 8); p.rotation.x = -0.45; }
+  const hb = cyl(g, 0.03, 0.03, 0.5, M("#1d1d20", 0.8), 0, 1.13, 0.61, 10); hb.rotation.z = Math.PI / 2;
+  bx(g, 0.42, 0.05, 0.28, f, 0, 0.16, 0, 0.01); return g; };
 export const scooter = () => { const g = grp(), m = M("#e8503a", 0.3, { clearcoat: 1 }, "scoot"), f = M("#1d1d20", 0.6);
   bx(g, 0.18, 0.04, 0.75, m, 0, 0.1, 0, 0.02); for (const z of [-0.36, 0.36]) { const w = add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.05, 16), f, 0, 0.07, z); w.rotation.z = Math.PI / 2; }
   cyl(g, 0.02, 0.02, 0.8, M("#d0d4dc", 0.2, { metalness: 0.9 }, "chrome"), 0, 0.5, 0.36); cyl(g, 0.02, 0.02, 0.4, f, 0, 0.9, 0.36).rotation.z = Math.PI / 2; return g; };
 /** traits de soupçon / de surprise (petits tirets autour d'une tête, toujours face caméra) */
 export class Burst { root = new THREE.Group(); dashes: THREE.Mesh[] = [];
-  constructor(col = "#1d1d22", n = 7) { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, fog: false }); for (let i = 0; i < n; i++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.14), m); d.renderOrder = 10; this.root.add(d); this.dashes.push(d); } }
+  constructor(col = "#ffffff", n = 7) { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, fog: false }); for (let i = 0; i < n; i++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.14), m); d.renderOrder = 10; this.root.add(d); this.dashes.push(d); } }
   /** at : centre (tête), cam : caméra, k : 0..1 (apparition), t : temps (vibration) */
   set(at: THREE.Vector3, cam: THREE.Camera, k: number, t: number, r = 0.42, arc = Math.PI * 0.9) { this.root.visible = k > 0.01; if (!this.root.visible) return; this.root.position.copy(at); this.root.quaternion.copy(cam.quaternion);
     const n = this.dashes.length; this.dashes.forEach((d, i) => { const a = Math.PI / 2 - arc / 2 + (i / (n - 1)) * arc, rr = r * (0.9 + 0.12 * Math.sin(t * 20 + i)); d.position.set(Math.cos(a) * rr * (i % 2 ? 1 : 1.08), Math.sin(a) * rr, 0); d.rotation.z = a - Math.PI / 2; d.scale.set(1, k, 1); }); } }

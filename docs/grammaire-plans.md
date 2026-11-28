@@ -60,3 +60,8 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - **Contrôle 3D de chaque plan** avant rendu : rien ne bloque la caméra (poteau, lampadaire, mur, clôture, buisson, véhicule), aucun personnage ne rentre dans un objet, pas de superposition.
 - **Vue jumelles** : contour noir en forme de jumelles, **sans cercles ni assombrissement à l'intérieur** (l'image doit rester bien lisible).
 - Plans père + fils : assez de recul pour voir **les bras en entier** des deux (mains comprises). Les personnages qui marchent sont **tournés vers la caméra** (jamais de dos sans raison).
+
+## Petits détails animés (retour du 2026-11-28)
+- « Du mouvement tout le temps » = aussi des **petits détails graphiques ponctuels**, jamais en boucle : légers traits blancs de brillance au-dessus du crâne chauve sur « chauve », **confettis qui tombent ~2 s** (comme un pétard) quand on parle d'anniversaire, étincelles sur un cadeau, feuilles qui volent quand on saute dans un buisson, poussière derrière un véhicule, vapeur de soupe, traits de surprise ou de soupçon autour d'une tête… Un détail de ce genre dans presque chaque plan.
+- Accessoires **crédibles et complets** (une vraie poussette : nacelle, capote, châssis, poignée) ; un personnage assis dedans ne doit rien laisser dépasser de bizarre (bébé sans bras dans la poussette).
+- Plan collé à une vitre : **aucun montant de fenêtre** devant le personnage.
