@@ -9,7 +9,10 @@ Valeurs chiffrées complètes : `docs/STYLE_ARTISTIQUE.md` ; référence n° 2 :
   Ambiances par plan : jour orange / nuit bleue / crépuscule rouge (`LIGHT` dans `story.ts`).
 - Décor « infini » : brouillard au loin, détails vivants à chaque plan (poussière, braises, oiseaux, fumée, linge, torches).
 
-## Montage et caméra (v2 validée sur *Le Mur*)
+## Montage et caméra
+- **Référence actuelle : `docs/grammaire-plans.md`** (découpage de l'utilisateur pour *Le Facteur*, 2026-11-28) ; prime sur les règles ci-dessous en cas de conflit.
+
+### Ancienne base (v2 validée sur *Le Mur*)
 - **~59 sous-plans** de 1 à 2,5 s (~1 s dans le final), coupes calées sur les mots (`CUTS` dans `story.ts`, coupe 2 images avant le mot).
 - Caméras variées : zoom éclair (`snap`), drones rasants (`droneLow`) révélant plusieurs monstres, ras du sol, gros plans de détails,
   travellings latéraux, plongées ; tremblement léger aux moments de stress.

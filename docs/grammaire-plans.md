@@ -1,0 +1,42 @@
+# Grammaire des plans — décision utilisateur du 2026-11-28 (épisode « Le Facteur »)
+
+L'utilisateur a découpé lui-même *Le Facteur* plan par plan (`productions/facteur-ep01/script.md`) pour fixer le niveau attendu.
+Diagnostic des épisodes qui ont moins marché : **manque de richesse de plan**. Il ne faut **pas plus de plans** : il faut des **plans plus travaillés**,
+avec plus de mouvement, des travellings, plus de détails et des expressions fortes. À appliquer seul à chaque nouvel épisode, sans redemander.
+
+## Découpage
+- **Un plan par phrase ou par membre de phrase** (« Même nez, » / « mêmes cheveux, » / « même rire bizarre. » = 3 plans). Longueur : 1 à 3 s, calée sur la voix.
+- Chaque plan **illustre littéralement** ce que dit la voix (« il lève les mains » → on voit les mains vides levées ; « des chaussettes » → on voit les chaussettes).
+- **Rappels visuels** : un personnage déjà présenté revient tel quel quand le texte y fait écho (les blonds du plan 2 reviennent sur « mêmes cheveux »).
+- **Gags par l'image** : pancarte « DIMANCHE », vélo avec un gros nœud cadeau, bébé moustachu… Le décalage vient de l'image, la voix reste neutre.
+
+## Caméra (presque toujours en mouvement)
+- Dans quasiment tous les plans, la caméra bouge : **travelling latéral**, **du haut vers le bas** (plongée qui descend), **du bas vers le haut** (contre-plongée qui remonte) ou **léger zoom avant**.
+- **Ouverture** : grand travelling aérien depuis le bord de la ville jusqu'à la rue centrale, qui part de haut et descend en continu, avec des passants un peu partout.
+- **Décrire un personnage** : contre-plongée qui remonte le long du corps (« grand »), plongée qui descend vers un détail (« énorme barbe »), zoom progressif ni trop rapide ni trop près (portrait du héros).
+- **Arrivée d'un véhicule** : le personnage au bord de la route, le véhicule entre par le côté et arrive vite.
+- **Champ / contrechamp de 3/4** (3/4 gauche puis 3/4 droit) pour deux réactions qui se suivent.
+- **Profil en mouvement** pour une course (la caméra suit latéralement).
+- **Vue subjective jumelles** : masque noir en forme de jumelles (environ le tiers haut et le tiers bas cachés).
+- **Onomatopées** : l'image tremble légèrement sur chaque syllabe (maison, boîte aux lettres…) ; une action peut être rythmée par l'onomatopée (rebond de balle à chaque « HUSS »).
+- **Plan final** : le **seul plan fixe** de la vidéo. La caméra est à la place de l'objet (la vitre) et c'est le personnage qui bouge vers elle. Les yeux s'écarquillent sur le dernier mot, puis coupe nette.
+
+## Personnages
+- **Expressions extrêmement importantes** : chaque plan a une expression lisible et franche (soupçon, choc, sourire, maladie…). Elles sont changées au mot près.
+- Un personnage peut avoir une **expression signature constante** (le facteur sourit toujours, il a toujours l'air gentil).
+- Des **petits graphismes** soulignent l'émotion : traits de soupçon autour du héros quand il comprend, éclats, etc.
+
+## Monde
+- Un vrai univers, pas une simple rue : **village de maisons au creux d'une vallée**, collines boisées, montagnes enneigées au loin, ruelles qui serpentent dans les collines, fermes isolées.
+- **Contour irrégulier** : pas de grille ni de carré, les maisons sont espacées et décalées, avec des orientations variées.
+- Beaucoup de détails : jardins, clôtures, haies fleuries, boîtes aux lettres, lampadaires, voitures garées, clocher, fontaine, trampoline, panier de basket.
+
+## Couleurs
+- **Grand soleil, ciel bleu franc, herbe verte** : lumineux et coloré sans être criard (validé sur les plans d'ensemble du 2026-11-28).
+- Moins saturé que *Les Dessins*, avec des tons intermédiaires, mais **jamais gris ni triste**. Sur les plans rapprochés de maisons, les façades doivent rester saturées (jaune soleil, bleu ciel, menthe, pêche, rose…).
+- Toits **fermés** de partout (pignons avant et arrière).
+
+## Sous-titres (nouvelle règle, toutes les séries à partir de *Le Facteur*)
+- **Un seul mot à l'écran à la fois** (plus de groupes de mots).
+- **Contour plus fin et plus arrondi** qu'avant.
+- Les **onomatopées** (« HUSS ») ne sont pas traduites et s'affichent **en MAJUSCULES**.

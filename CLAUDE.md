@@ -39,7 +39,7 @@ zones sombres désaturées + accents saturés (lumières pratiques chaudes, roug
    scènes ou visuels reconnaissables. Les références (`references/`, vidéo Apokalyps) servent à l'étude du style
    uniquement : ne jamais les publier, les envoyer ni copier leurs scripts, personnages ou plans ; ne jamais citer
    les chaînes étudiées.
-4. **Français** uniquement ; **sous-titres karaoké** : blancs, et le mot en train d'être prononcé en **orange sable #FF9A3C** (toutes les séries, décision du 2026-11-13 ; `KARAOKE` dans `shared/overlay.tsx`) comme la vidéo Apokalyps (spec dans
+4. **Français** uniquement ; depuis *Le Facteur* (2026-11-28) : **un seul mot à la fois**, contour plus fin et arrondi, onomatopées en MAJUSCULES (`docs/grammaire-plans.md`). Ancienne règle : **sous-titres karaoké** : blancs, et le mot en train d'être prononcé en **orange sable #FF9A3C** (toutes les séries, décision du 2026-11-13 ; `KARAOKE` dans `shared/overlay.tsx`) comme la vidéo Apokalyps (spec dans
    `docs/REFERENCE_APOKALYPS.md` §9) ; textes diégétiques autorisés (SMS, post-it, badges) ; voix au ton constant de
    conteur, la tension vient des mots et des pauses. Ces règles **priment sur** « English only » et « no captions »
    de `SKILL.md`/`STYLE_BIBLE.md` et sur la formule humoristique (« Luckily / Unluckily », faits réels).
@@ -101,6 +101,7 @@ Points clés à retenir :
 |---|---|
 | `docs/serie.md` | **Point d'entrée nouvelle série / épisode** : format commun, recette, commandes clés |
 | `docs/personnages.md` | Règles personnages et monstre signature (renvoie à `STYLE_PERSONNAGES.md`) |
+| `docs/grammaire-plans.md` | **Grammaire des plans validée (2026-11-28)** : un plan par membre de phrase, caméra toujours en mouvement, expressions, monde, couleurs, sous-titres 1 mot à la fois — à appliquer seul |
 | `docs/direction-artistique.md` | Image, montage en ~59 sous-plans, accroche, carton final propre à la série |
 | `docs/audio.md` | **Voix (Fish Audio, voix clonée) et mix validés** : défaut actuel |
 | `docs/episodes.md` | Suivi des épisodes ; briefs dans `episodes/` (commande `/nouvel-episode`) |
