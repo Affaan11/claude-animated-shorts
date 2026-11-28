@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""« Le Facteur » (Dans cette ville) — bande-son v1 (base : Les Ombres) : voix (voix/voix_off_v2.wav) + musique commune (celle du Monstre : bunker/musique, x1,2)
+"""« Le Facteur » (Dans cette ville) — bande-son v1 (base : Les Ombres) : voix (voix/voix_off_v3.wav) + musique commune (celle du Monstre : bunker/musique, x1,2)
 + bruitages discrets (rue, mouettes, vagues, boulangerie, studio, classe, foule, cœur, souffle). Fin nette 0,2 s après le dernier mot.
 Voix > bruitages > musique. -14 LUFS.
   python3 sound_v1.py   ->  v1_mix.wav, v1_sfx.wav, v1_music.wav"""
@@ -9,9 +9,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]; sys.path.insert(0, str(ROOT 
 from sound_kit import Kit
 D = pathlib.Path(__file__).parent; EP = D.parent; SR = 48000; LIB = ROOT / "productions/sfx_lib"
 MUS_GAIN = float(os.environ.get("MUS_GAIN", "1.0"))
-words = json.load(open(EP / "voix/words_v2.json", encoding="utf-8"))
+words = json.load(open(EP / "voix/words_v3.json", encoding="utf-8"))
 dec = lambda p, af=None: np.frombuffer(subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(p)] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32).astype(np.float64)
-v = dec(EP / "voix/voix_off_v2.wav")
+v = dec(EP / "voix/voix_off_v3.wav")
 LAST = [w for w in words if re.search(r"[a-zà-ÿ]", w["w"], re.I)][-1]
 FPS = 30; TOTAL = round((LAST["e"] + 0.2) * FPS); DUR = TOTAL / FPS; N = int(DUR * SR)
 voice = np.zeros(N); voice[: min(N, len(v))] = v[:N]

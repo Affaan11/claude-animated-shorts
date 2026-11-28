@@ -67,8 +67,9 @@ export const bush = (p: THREE.Object3D, x: number, z: number, s = 1, seed = 0, c
   if (flowers) for (let i = 0; i < 14; i++) { const a = hash(seed + i, 5) * 6.28, r = 0.5 + hash(seed + i, 6) * 0.3; add(g, new THREE.SphereGeometry(0.06, 6, 5), M(flowers, 0.5, { emissive: flowers, emissiveIntensity: 0.08 }, "fl"), Math.cos(a) * r, 0.55 + hash(seed + i, 7) * 0.45, Math.sin(a) * r * 0.8, false); }
   return g;
 };
+export const TREES: THREE.Group[] = [];
 export const tree = (p: THREE.Object3D, x: number, z: number, s = 1, seed = 0, col = "#6a8a48") => {
-  const g = grp(p, x, groundH(x, z), z); g.scale.setScalar(s);
+  const g = grp(p, x, groundH(x, z), z); g.scale.setScalar(s); TREES.push(g); g.userData.seed = seed;
   add(g, new THREE.CylinderGeometry(0.18, 0.3, 3, 8), M("#6a4e3a", 0.9), 0, 1.5, 0);
   const m = leafM(col), m2 = leafM(new THREE.Color(col).multiplyScalar(0.8).getStyle());
   for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + seed, r = i ? 1.1 : 0, o = add(g, blob, i % 2 ? m : m2, Math.cos(a) * r, 3.6 + (i ? hash(seed + i, 9) * 0.9 : 1.0), Math.sin(a) * r); o.scale.setScalar(i ? 1.1 + hash(seed + i, 8) * 0.4 : 1.6); }
@@ -136,7 +137,7 @@ const fence = (p: THREE.Object3D, x0: number, x1: number, z: number, gap?: [numb
 // ---------- maisons ----------
 export type HouseOpts = { w?: number; d?: number; h?: number; wall: string; roof: string; trim?: string; door: string; shutter?: string; floors?: number; garage?: boolean; curtain?: string; inner?: string };
 export class House {
-  root = new THREE.Group(); curtains: THREE.Mesh[] = []; glass: THREE.Mesh[] = []; frames: THREE.Mesh[] = []; muntins: THREE.Mesh[][] = []; posts: THREE.Mesh[] = []; doorway?: THREE.Mesh; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
+  root = new THREE.Group(); curtains: THREE.Mesh[] = []; glass: THREE.Mesh[] = []; frames: THREE.Mesh[] = []; muntins: THREE.Mesh[][] = []; posts: THREE.Mesh[] = []; doorway?: THREE.Mesh; chimney!: THREE.Group; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
   constructor(p: THREE.Object3D, x: number, z: number, ry: number, o: HouseOpts, seed = 0) {
     this.o = o; const r = this.root; r.position.set(x, 0, z); r.rotation.y = ry; p.add(r);
     const w = o.w ?? 8.5, d = o.d ?? 7, fl = o.floors ?? 2, h = o.h ?? fl * 2.9, trim = M(o.trim ?? "#f3eee4", 0.55, {}, "trim");
@@ -154,7 +155,7 @@ export class House {
     for (const s of [-1, 1]) { const g = grp(r, s * (w / 4 - 0.05), base + rh / 2 + 0.12, 0); g.rotation.z = -s * slope; const pl = bx(g, L, 0.18, d + 1.0, rm, 0, 0, 0); pl.castShadow = true;
       bx(g, L, 0.22, 0.12, trim, 0, -0.04, (d + 1.0) / 2); bx(g, L, 0.22, 0.12, trim, 0, -0.04, -(d + 1.0) / 2); }
     bx(r, 0.3, 0.3, d + 1.1, M(o.roof, 0.7, {}, "ridge"), 0, base + rh + 0.12, 0);
-    const ch = grp(r, w * 0.22, base, -d * 0.2); bx(ch, 0.8, rh + 1.6, 0.8, M("#ffffff", 0.9, { map: rep(brickTex(), 1, 3) }, "chim"), 0, (rh + 1.6) / 2, 0); bx(ch, 0.95, 0.15, 0.95, trim, 0, rh + 1.65, 0);
+    const ch = grp(r, w * 0.22, base, -d * 0.2); this.chimney = ch; ch.userData.top = rh + 1.75; bx(ch, 0.8, rh + 1.6, 0.8, M("#ffffff", 0.9, { map: rep(brickTex(), 1, 3) }, "chim"), 0, (rh + 1.6) / 2, 0); bx(ch, 0.95, 0.15, 0.95, trim, 0, rh + 1.65, 0);
     // façade : porte + porche, fenêtres à volets
     const fz = d / 2 + 0.02, door = grp(r, 0, 0.45, fz); this.door = door; const dm = M(o.door, 0.35, { clearcoat: 0.8, clearcoatRoughness: 0.1 }, "door");
     bx(r, 1.5, 2.55, 0.12, trim, 0, 0.45 + 1.27, fz);
@@ -192,7 +193,7 @@ export class House {
 /** village complet ; renvoie les éléments animables */
 export class Village {
   root = new THREE.Group(); sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; houses: House[] = []; home!: House; homeMail!: ReturnType<typeof mailbox>;
-  homeBin!: THREE.Group; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; clouds: THREE.Sprite[] = []; hoop!: THREE.Group; tramp!: THREE.Group; homeBush: THREE.Group[] = []; lamps: THREE.Group[] = []; hoopAt = V(-10, 0, 11);
+  homeBin!: THREE.Group; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; clouds: THREE.Sprite[] = []; hoop!: THREE.Group; tramp!: THREE.Group; homeBush: THREE.Group[] = []; lamps: THREE.Group[] = []; smoke: { s: THREE.Sprite; o: THREE.Vector3; k: number }[] = []; traffic: THREE.Group[] = []; flies: THREE.Group[] = []; hoopAt = V(-10, 0, 11);
   constructor() {
     const p = this.root;
     // ciel + nuages
@@ -274,6 +275,14 @@ export class Village {
       for (let i = 0; i < 22; i++) { const a = hash(i, 171) * 6.28, r = 1.5 + hash(i, 172) * 1.3, x = Math.cos(a) * r * 105, z = Math.sin(a) * r * 52; if (placed.some((q) => q.distanceTo(new THREE.Vector2(x, z)) < 22)) continue; placed.push(new THREE.Vector2(x, z));
         const c = PAL[(i * 5) % PAL.length]; plinth(new House(p, x, z, hash(i, 173) * 6.28, { wall: c[0], roof: c[1], door: c[2], shutter: c[3], floors: hash(i, 174) < 0.5 ? 1 : 2 }, 900 + i), x, z);
         tree(p, x + 9, z + 3, 1.2, i, "#5fa040"); } }
+    // fumée des cheminées (maisons proches), circulation au loin, papillons dans les jardins
+    { const tex = ctex("fsmoke", 128, 128, (q) => { q.clearRect(0, 0, 128, 128); const gr = q.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, "rgba(250,248,244,0.7)"); gr.addColorStop(1, "rgba(250,248,244,0)"); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); });
+      for (const h of this.houses) { if (Math.abs(h.root.position.x) > 70 || Math.abs(h.root.position.z) > 30 || hash(h.root.position.x * 3, 191) < 0.45) continue; h.root.updateMatrixWorld(true); const o = h.chimney.localToWorld(V(0, h.chimney.userData.top as number, 0));
+        for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); p.add(s); this.smoke.push({ s, o, k: i / 4 + hash(o.x, 192) }); } }
+      for (const [c, z] of [["#e8a030", 2.2], ["#3e8a8a", -2.2], ["#c84a4a", 2.2]] as [string, number][]) { const cc = car(c); p.add(cc); cc.userData.lane = z; this.traffic.push(cc); }
+      for (let i = 0; i < 4; i++) { const f = new THREE.Group(); const wm = M(["#f2c230", "#ffffff", "#e8803a", "#9ac8f0"][i], 0.6, { side: THREE.DoubleSide, emissive: "#ffffff", emissiveIntensity: 0.05 }, "fly");
+        for (const sd of [-1, 1]) { const wg = new THREE.Group(); wg.add(Object.assign(new THREE.Mesh(new THREE.CircleGeometry(0.05, 8).translate(sd * 0.05, 0, 0), wm), {})); f.add(wg); }
+        p.add(f); this.flies.push(f); f.userData.base = [V(-3, 0.9, -8.6), V(4.5, 1.0, -9.8), V(13, 1.1, -7.5), V(-6.5, 0.8, -9.5)][i]; } }
     // ciel vivant : montgolfières au loin + vols d'oiseaux
     for (const [x, y, z, c] of [[-70, 62, -170, ["#e8503a", "#f2c230", "#2f6fc0"]], [150, 85, -240, ["#2fae7a", "#ffffff", "#e85a8a"]], [-210, 75, 120, ["#f2a030", "#a8324a"]]] as [number, number, number, string[]][]) {
       const b = balloon(c); b.position.set(x, y, z); b.scale.setScalar(1.3); b.userData.base = V(x, y, z); p.add(b); this.balloons.push(b); }
@@ -303,7 +312,17 @@ export class Village {
   tick(t: number) { this.balloons.forEach((b, i) => { const o = b.userData.base as THREE.Vector3; b.position.set(o.x + t * (0.6 + i * 0.2), o.y + Math.sin(t * 0.4 + i) * 1.2, o.z); b.rotation.y = t * 0.05; });
     this.birds.forEach((fl, f) => { const o = fl.userData.base as THREE.Vector3; fl.position.set(o.x + t * 4, o.y + Math.sin(t * 0.7 + f) * 1.5, o.z + Math.sin(t * 0.2 + f) * 3);
       fl.children.forEach((b, i) => b.children.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (0.35 + Math.sin(t * 9 + i * 1.3) * 0.5); })); });
-    this.clouds.forEach((c, i) => { c.position.x += 0; c.material.rotation = 0; void i; }); }
+    this.clouds.forEach((c, i) => { const b = (c.userData.base ??= c.position.clone()) as THREE.Vector3; c.position.set(b.x + t * (1.5 + (i % 3)), b.y, b.z); });
+    // arbres au vent
+    for (const g of TREES) { const s = g.userData.seed as number; g.rotation.z = 0.025 * Math.sin(t * 1.3 + s) + 0.01 * Math.sin(t * 3.1 + s * 2); g.rotation.x = 0.018 * Math.sin(t * 1.1 + s * 1.7); }
+    // fumée qui monte et s'efface en boucle douce
+    for (const m of this.smoke) { const a = ((t * 0.22 + m.k) % 1); m.s.position.set(m.o.x + a * 1.6 + Math.sin(t + m.k * 6) * 0.15, m.o.y + a * 3.2, m.o.z + a * 0.4); m.s.scale.setScalar(0.6 + a * 1.9); (m.s.material as THREE.SpriteMaterial).opacity = Math.sin(a * Math.PI) * 0.55; }
+    // voitures qui passent au loin (jamais devant la maison du héros : |x| > 24)
+    this.traffic.forEach((c, i) => { const L = 230, sp = 9 + i * 2, dir = (c.userData.lane as number) > 0 ? 1 : -1, x = ((((t * sp + i * 77) % L) + L) % L) - L / 2; const xx = dir > 0 ? x : -x;
+      c.visible = Math.abs(xx) > 60; c.position.set(xx, 0, c.userData.lane as number); c.rotation.y = dir > 0 ? 0 : Math.PI; });
+    // papillons
+    this.flies.forEach((f, i) => { const b = f.userData.base as THREE.Vector3; f.position.set(b.x + Math.sin(t * 0.9 + i) * 1.2, b.y + Math.sin(t * 2.3 + i * 2) * 0.25, b.z + Math.cos(t * 0.7 + i) * 0.8); f.rotation.y = t * 0.9 + i;
+      f.children.forEach((wg, k) => { wg.rotation.y = (k ? 1 : -1) * (0.3 + Math.abs(Math.sin(t * 22 + i)) * 1.1); }); }); }
   /** recentre l'ombre portée du soleil sur une zone (net en gros plan, large en plan d'ensemble) */
   focus(c: THREE.Vector3, r: number, d?: THREE.Vector3) { const s = this.sun, dir = (d ?? V(0.62, 0.5, 0.6)).clone().normalize(); s.target.position.copy(c); s.position.copy(c).addScaledVector(dir, 200);
     const cam = s.shadow.camera; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 50; cam.far = 400; cam.updateProjectionMatrix(); s.target.updateMatrixWorld(); }

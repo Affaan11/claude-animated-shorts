@@ -25,7 +25,10 @@ const gl = (x: number) => { const t = Math.min(1, Math.max(0, x)); return 0.4 * 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const L = (a: THREE.Vector3, b: THREE.Vector3, u: number) => a.clone().lerp(b, u);
 export type Cam = { P: THREE.Vector3; T: THREE.Vector3; fov: number; roll?: number };
-const G = (P0: THREE.Vector3, P1: THREE.Vector3, T0: THREE.Vector3, T1: THREE.Vector3, fov: number, u: number, f1 = fov): Cam => { const e = gl(u); return { P: L(P0, P1, e), T: L(T0, T1, e), fov: fov + (f1 - fov) * e }; };
+/** glissé caméra : trajectoire légèrement COURBE (arc perpendiculaire au déplacement) + léger flottement d'épaule */
+const G = (P0: THREE.Vector3, P1: THREE.Vector3, T0: THREE.Vector3, T1: THREE.Vector3, fov: number, u: number, f1 = fov): Cam => { const e = gl(u), P = L(P0, P1, e), d = P1.clone().sub(P0);
+  const side = new THREE.Vector3(-d.z, 0, d.x); const len = side.length(); if (len > 0.05) P.addScaledVector(side.normalize(), Math.sin(Math.PI * e) * Math.min(0.6, len * 0.12) * (Math.sin(P0.x * 7.1 + P0.z * 3.3) > 0 ? 1 : -1));
+  return { P, T: L(T0, T1, e), fov: fov + (f1 - fov) * e }; };
 const pulse = (t: number, ts: number[], w = 0.09) => ts.reduce((m, c) => Math.max(m, Math.exp(-(((t - c) / w) ** 2))), 0);
 /** hauteur de la balle (0 = dans la main, 1 = au sol) : touche le sol exactement sur chaque « HUSS » */
 const bounce = (t: number, ts: number[]) => { if (t < ts[0]) return sm((t - (ts[0] - 0.28)) / 0.28) ** 2; const n = ts.length - 1; if (t >= ts[n]) return 1 - sm((t - ts[n]) / 0.3);
@@ -79,21 +82,22 @@ const SHOTS: Shot[] = [
   // 3 — HUSS ×6 : basketteurs de face, devant le panier, rebonds synchrones sur chaque « HUSS »
   { w: "huss", sun: SUNR, focus: [V(-10, 0, 9), 9], cam: (w, u) => { const h = w.vil.hoopAt; return G(V(h.x + 0.4, 1.5, h.z - 11.5), V(h.x + 0.1, 1.4, h.z - 10.0), V(h.x, 1.7, h.z - 1.5), V(h.x, 1.5, h.z - 2), 44, u, 42); },
     st: (w, u, t) => { const h = w.vil.hoopAt, k = bounce(t, H1); for (const l of w.vil.lamps) if (Math.abs(l.position.x - h.x) < 5 && l.position.z > 0) l.visible = false;
-      [["ballP", -0.6, -2.8], ["ballF", 0.6, -2.95]].forEach(([n, dx, dz], i) => { const a = put(w, n as string, h.x + (dx as number), h.z + (dz as number), Math.PI, t, { expr: ex(k, [[0, "focus"], [0.9, "smug"]]), dribble: k * 0.8, headPitch: 0.15 + k * 0.1 });
-        const hd = a.handL(), g0 = gy(hd.x, hd.z) + 0.12, b = w.balls[i]; b.visible = true; b.position.set(hd.x, hd.y - 0.14 + (g0 - (hd.y - 0.14)) * k, hd.z); b.rotation.x = t * 6; }); },
-    fx: (u, t) => ({ speed: pulse(t, H1, 0.07) * 0.9, shake: pulse(t, H1, 0.05) * 0.25 }) },
+      [["ballP", -0.6, -2.8], ["ballF", 0.6, -2.95]].forEach(([n, dx, dz], i) => { const hop = Math.max(0, Math.sin(Math.PI * cl(1 - k))) * 0.07; const a = put(w, n as string, h.x + (dx as number), h.z + (dz as number), Math.PI, t, { expr: ex(k, [[0, "focus"], [0.9, "smug"]]), dribble: k * 0.8, headPitch: 0.15 + k * 0.1 }, gy(h.x, h.z - 2.8) + hop);
+        const hd = a.handL(), g0 = gy(hd.x, hd.z) + 0.12, b = w.balls[i]; b.visible = true; b.position.set(hd.x, hd.y - 0.14 + (g0 - (hd.y - 0.14)) * k, hd.z); b.rotation.x = t * 6; if (w.cam && i === 0) w.fx.shine(b.position.clone().add(V(0, 0.05, 0)), w.cam, pulse(t, H1, 0.1), t); }); },
+    fx: (u, t) => ({ speed: pulse(t, H1, 0.08) * 0.8, shake: pulse(t, H1, 0.05) * 0.12 }) },
   // 4 — Même nez : les « verts », zoom lent sur les deux nez identiques
   { w: "Meme nez", focus: [V(-32, 0, -5), 8], cam: (w, u) => G(V(-31.6, 1.4, 0.6), V(-31.6, 1.45, -0.4), V(-31.6, 1.25, -5.2), V(-31.6, 1.3, -5.2), 40, u, 36),
     st: (w, u, t) => { for (const [k, x] of [["vertP", -32.1], ["vertF", -31.15]] as [string, number][]) { const a = put(w, k, x, -5.3, 0, t, { expr: ex(u, [[0, "neutral"], [0.5, "smile"]]), headYaw: Math.sin(t * 2) * 0.06, headPitch: -0.05 }); w.fx.sparkle(head(a).add(V(0, -0.12, 0.02)), t - TW("nez") - (k === "vertF" ? 0.12 : 0), 0.06, 2, 0.12); } } },
   // 5 — mêmes cheveux : les blonds, plongée qui descend des cheveux vers les visages, les deux se recoiffent
   { w: "memes cheveux", sun: SUNR, focus: [V(20, 0, 5), 8], cam: (w, u) => G(V(20.4, 3.0, -0.6), V(20.4, 1.7, -0.4), V(20.4, 1.8, 5.3), V(20.4, 1.2, 5.3), 42, u),
-    st: (w, u, t) => { const arm = -2.6 + Math.sin(t * 8) * 0.25; for (const [k, x] of [["blondP", 19.9], ["blondF", 20.9]] as [string, number][]) { const a = put(w, k, x, 5.3, Math.PI, t, { expr: "smug", armR: u > 0.2 ? arm : undefined }); w.fx.sparkle(head(a).add(V(0, 0.18, -0.05)), t - TW("cheveux") - 0.1, 0.25, 3, 0.16); } } },
+    st: (w, u, t) => { const arm = -2.6 + Math.sin(t * 8) * 0.25; for (const [k, x] of [["blondP", 19.9], ["blondF", 20.9]] as [string, number][]) { const a = put(w, k, x, 5.3, Math.PI, t, { expr: "smug", armR: u > 0.2 ? arm : undefined }); w.fx.sparkle(head(a).add(V(0, 0.18, -0.05)), t - TW("cheveux") - 0.1, 0.25, 3, 0.16); if (w.cam && k === "blondP") w.fx.shine(head(a).add(V(0, 0.12, -0.1)), w.cam, sm((t - TW("cheveux")) / 0.15), t); } } },
   // 6 — même rire bizarre : les verts éclatent du même rire, travelling latéral
   { w: "meme rire", focus: [V(-32, 0, -5), 8], cam: (w, u) => G(V(-34.4, 1.35, 0.6), V(-29.4, 1.4, 0.8), V(-32.0, 1.15, -5.2), V(-31.2, 1.15, -5.2), 44, u),
-    st: (w, u, t) => { const b = Math.abs(Math.sin(t * 11)); for (const [k, x] of [["vertP", -32.1], ["vertF", -31.15]] as [string, number][]) { const a = put(w, k, x, -5.3, 0.1, t, { expr: b > 0.5 ? "laugh" : "happy", headPitch: -0.15 - b * 0.12, armL: -0.4 - b * 0.3, lean: -0.06 }); if (w.cam && k === "vertP") w.fx.shine(head(a).add(V(0, 0.12, 0)), w.cam, sm(u / 0.2), t, true); } } },
+    st: (w, u, t) => { const b = Math.abs(Math.sin(t * 11)); for (const [k, x] of [["vertP", -32.1], ["vertF", -31.15]] as [string, number][]) { const L = sm((u - 0.25) / 0.2); const a = put(w, k, x, -5.3, 0.1, t, { expr: L < 0.5 ? "neutral" : (b > 0.5 ? "laugh" : "happy"), headPitch: (-0.15 - b * 0.12) * L, armsUp: L * (0.62 + b * 0.12), lean: -0.06 * L }, gy(x, -5.3) + L * b * 0.05);
+      if (w.cam) w.fx.shine(head(a).add(V(0, 0.14, 0)), w.cam, L, t, true); } } },
   // 7 — Sauf moi : le héros à côté de son père, recul
   { w: "Sauf moi", focus: [V(0, 0, -5), 8], cam: (w, u) => G(V(-0.25, 1.45, 0.4), V(-0.25, 1.55, 1.6), V(-0.25, 1.2, -5.3), V(-0.25, 1.25, -5.3), 46, u),
-    st: (w, u, t) => { put(w, "pere", -0.95, -5.4, 0.15, t, { expr: "neutral", headYaw: 0.5, headPitch: 0.2 }); put(w, "hero", 0.45, -5.2, -0.1, t, { expr: ex(u, [[0, "neutral"], [0.35, "sad"]]), headYaw: -0.2 }); } },
+    st: (w, u, t) => { put(w, "pere", -0.95, -5.4, 0.15, t, { expr: "neutral", headYaw: 0.5, headPitch: 0.2 }); put(w, "hero", 0.45, -5.2, -0.1, t, { expr: ex(u, [[0, "neutral"], [0.35, "sad"]]), headYaw: -0.2, headPitch: sm((u - 0.35) / 0.3) * 0.25 }); } },
   // 8 — Mon père est grand : contre-plongée qui remonte le long du père
   { w: "Mon pere est grand", focus: [V(-1, 0, -5), 6], cam: (w, u) => G(V(-0.5, 0.25, -3.3), V(-0.6, 0.85, -3.1), V(-1, 0.5, -5.3), V(-1, 2.25, -5.3), 56, u, 50),
     st: (w, u, t) => { put(w, "pere", -1, -5.4, 0.2, t, { expr: "neutral", headPitch: 0.25 }); } },
@@ -118,7 +122,7 @@ const SHOTS: Shot[] = [
       const hd = a.handR(); w.P.letters.visible = u < 0.62; w.P.letters.position.copy(hd); w.P.letters.rotation.set(0, -1.0, 0.2); w.vil.homeMail.flag.rotation.x = -sm((u - 0.6) / 0.2) * 1.4; if (w.cam) w.fx.shine(V(1.85, 1.75, -6.2), w.cam, sm((u - 0.62) / 0.1) * (1 - sm((u - 0.9) / 0.1)), t); } },
   // 14 — Même le dimanche : le père assis devant la maison avec sa pancarte « DIMANCHE »
   { w: "Meme le dimanche", focus: [V(0, 0, -10), 8], cam: (w, u) => G(V(0.4, 3.0, -6.0), V(0.3, 1.5, -7.0), V(0, 1.2, -10.6), V(0, 1.15, -10.6), 40, u),
-    st: (w, u, t) => { const a = put(w, "pere", 0, -10.55, 0, t, { sit: true, hold: 0.55, expr: ex(u, [[0, "neutral"], [0.55, "tired"]]), headYaw: Math.sin(t * 0.8) * 0.2 }, 0.47);
+    st: (w, u, t) => { const sig = Math.sin(Math.PI * cl((u - 0.45) / 0.35)); const a = put(w, "pere", 0, -10.55, 0, t, { sit: true, hold: 0.55, expr: ex(u, [[0, "neutral"], [0.55, "tired"]]), headYaw: Math.sin(t * 0.8) * 0.2, headPitch: sig * 0.15 }, 0.47 + sig * 0.04);
       w.P.sign.visible = true; a.root.updateMatrixWorld(true); w.P.sign.position.copy(a.root.localToWorld(V(0, 0.98, 0.42))); w.P.sign.rotation.set(-0.1, 0, Math.sin(t * 1.4) * 0.03); } },
   // 15 — même sans courrier : le facteur lève les mains vides, toujours souriant
   { w: "meme quand", focus: [V(1.6, 0, -6), 8], cam: (w, u) => G(V(2.4, 1.45, -2.0), V(2.4, 1.6, -3.0), V(2.4, 1.6, -5.3), V(2.4, 1.75, -5.3), 36, u, 32),
@@ -131,15 +135,15 @@ const SHOTS: Shot[] = [
   { w: "L'an dernier", focus: [V(3, 0, -8), 9], cam: (w, u) => { const k = eo(u * 1.4), x = 8.5 - k * 3.2; return { P: V(x - 0.6, 2.0, -3.0), T: V(x - 0.5, 1.05, -8.0), fov: 50 }; },
     st: (w, u, t) => { const pt = w.P.party; pt.visible = true; pt.position.set(3, 0.05, -8.6); const k = eo(u * 1.4), x = 8.5 - k * 3.2;
       put(w, "facteur", x, -7.5, -Math.PI / 2, t, { walk: k < 0.98 ? 1.2 : 0, expr: "happy", reach: 0.5 }); const b = w.P.bike; b.visible = true; b.position.set(x - 0.9, 0.08, -7.5); b.rotation.y = 0; b.scale.setScalar(1);
-      put(w, "hero", 3.0, -9.45, 0.5, t, { expr: ex(u, [[0, "shock"], [0.45, "happy"]]), armsUp: u > 0.45 ? 0.95 : 0, headYaw: 0.6 }); w.fx.sparkle(b.position.clone().add(V(0, 0.9, 0)), t - TW("velo"), 0.6, 8, 0.22); } },
+      put(w, "hero", 3.0, -9.45, 0.5, t, { expr: ex(u, [[0, "shock"], [0.45, "happy"]]), armsUp: u > 0.45 ? 0.95 : 0, headYaw: 0.6 }, gy(3, -9.45) + (u > 0.45 ? Math.abs(Math.sin(t * 7)) * 0.18 : 0)); w.fx.sparkle(b.position.clone().add(V(0, 0.9, 0)), t - TW("velo"), 0.6, 8, 0.22); } },
   // 18 — les chaussettes : le père tend des chaussettes, le visage du héros retombe
   { w: "Papa lui", focus: [V(3, 0, -9), 7], cam: (w, u) => G(V(5.6, 2.0, -5.6), V(5.2, 1.9, -6.0), V(3.6, 1.3, -9.5), V(3.4, 1.3, -9.5), 44, u, 40),
     st: (w, u, t) => { const pt = w.P.party; pt.visible = true; pt.position.set(3, 0.05, -8.6); const a = put(w, "pere", 4.2, -9.6, -0.6, t, { expr: "smile", reach: 0.75 });
       const hd = a.handR(); w.P.socks.visible = true; w.P.socks.position.copy(hd).add(V(-0.05, -0.05, 0.05)); w.P.socks.rotation.set(0, 0.5, 0);
-      put(w, "hero", 3.0, -9.45, 0.5, t, { expr: ex(u, [[0, "happy"], [0.35, "neutral"], [0.6, "sad"]]), headYaw: 0.5, headPitch: u > 0.5 ? 0.15 : 0 }); } },
+      put(w, "hero", 3.0, -9.45, 0.5, t, { expr: ex(u, [[0, "happy"], [0.35, "neutral"], [0.6, "sad"]]), headYaw: 0.5, headPitch: sm((u - 0.5) / 0.3) * 0.22, armsUp: u < 0.3 ? 0.5 : 0, lean: sm((u - 0.5) / 0.3) * 0.06 }); } },
   // 19 — la grippe : le héros malade au lit, thermomètre dans la bouche
   { w: "Quand j'ai eu", inside: true, cam: (w, u) => { const r = w.bed.root; return G(r.localToWorld(V(0.6, 1.4, 1.2)), r.localToWorld(V(0.2, 1.25, 0.4)), r.localToWorld(V(-0.9, 1.05, -0.9)), r.localToWorld(V(-0.9, 1.0, -0.9)), 40, u, 36); },
-    st: (w, u, t) => { const r = w.bed.root, p = r.localToWorld(V(-0.9, 0, -0.95)); const a = put(w, "hero", p.x, p.z, 0, t, { sit: true, expr: ex(u, [[0, "sick"], [0.6, "tired"]]), headPitch: 0.05 + Math.sin(t * 3) * 0.04 }, 0.6);
+    st: (w, u, t) => { const r = w.bed.root, p = r.localToWorld(V(-0.9, 0, -0.95)); const a = put(w, "hero", p.x, p.z, 0, t, { sit: true, expr: ex(u, [[0, "sick"], [0.6, "tired"]]), headPitch: 0.05 + Math.sin(t * 3) * 0.04, hold: 0.25 }, 0.6); a.body.rotation.z = Math.sin(t * 38) * 0.012;
       const h = head(a); w.P.thermo.visible = true; w.P.thermo.position.copy(h).add(V(0.06, -0.14, 0.08)); w.P.thermo.rotation.set(0, Math.PI / 2 - 0.3, -0.2); if (w.cam) w.fx.shine(h.clone().add(V(0, 0.22, -0.1)), w.cam, sm(u / 0.2), t, true); } },
   // 20 — la soupe par la fenêtre : le facteur surgit à la fenêtre de la chambre
   { w: "il m'a apporte de la soupe", inside: true, cam: (w, u) => { const r = w.bed.root; return G(r.localToWorld(V(-1.9, 1.5, -1.6)), r.localToWorld(V(-1.5, 1.5, -1.0)), r.localToWorld(V(0, 1.5, 2.2)), r.localToWorld(V(0, 1.55, 2.2)), 42, u); },
@@ -159,7 +163,7 @@ const SHOTS: Shot[] = [
   { w: "Maman dit", inside: true, cam: (w, u) => { const r = w.liv.root; return G(r.localToWorld(V(1.2, 1.55, 2.0)), r.localToWorld(V(0.5, 1.5, 1.8)), r.localToWorld(V(0, 1.25, -0.9)), r.localToWorld(V(0, 1.3, -0.9)), 48, u, 44); },
     st: (w, u, t) => { const r = w.liv.root, p = r.localToWorld(V(0, 0, -0.9)); put(w, "mere", p.x, p.z, Math.PI, t, { talk: true, expr: "smile", armR: -0.9 + Math.sin(t * 4) * 0.3, headYaw: Math.sin(t * 1.3) * 0.2 }, 0.05); } },
   // 24 — un truc bizarre : le héros dehors, le soupçon monte (traits graphiques)
-  { w: "Puis j'ai commence", focus: [V(0, 0, -5), 6], cam: (w, u) => { const c = G(V(0.9, 1.2, -1.9), V(0.55, 1.2, -2.8), V(0.45, 1.1, -5.2), V(0.45, 1.15, -5.2), 36, u, 32); c.roll = u * 0.05; return c; },
+  { w: "Puis j'ai commence", focus: [V(0, 0, -5), 6], cam: (w, u) => { return G(V(0.9, 1.2, -1.9), V(0.55, 1.2, -2.8), V(0.45, 1.1, -5.2), V(0.45, 1.15, -5.2), 36, u, 32); },
     st: (w, u, t) => { const a = put(w, "hero", 0.45, -5.2, 0, t, { expr: ex(u, [[0, "neutral"], [0.3, "susL"], [0.65, "susR"]]), headYaw: u > 0.3 ? (u > 0.65 ? -0.25 : 0.25) : 0 });
       if (w.cam) w.burst.set(head(a).add(V(0, 0.02, 0)), w.cam, sm((u - 0.35) / 0.2), t, 0.36); } },
   // 25 — les jumeaux d'à côté : trampoline, sauts synchrones, grue qui monte
@@ -174,7 +178,7 @@ const SHOTS: Shot[] = [
       w.fx.sparkle(head(a).add(V(0, -0.12, 0.02)), t - TW("moustache", 2), 0.04, 2, 0.1); } },
   // 28 — découvrir la vérité : contre-plongée, grue qui monte, regard déterminé
   { w: "Alors hier", focus: [V(0, 0, -6), 6], cam: (w, u) => G(V(0.9, 0.3, -3.6), V(0.8, 0.75, -3.4), V(0.45, 1.0, -5.6), V(0.45, 1.35, -5.6), 50, u),
-    st: (w, u, t) => { const a = put(w, "hero", 0.45, -5.6, 0.1, t, { expr: ex(u, [[0, "suspicious"], [0.5, "focus"]]), armL: u > 0.5 ? -0.9 : undefined, armR: u > 0.5 ? -0.9 : undefined, headPitch: -0.1 }); if (w.cam) w.burst.set(head(a), w.cam, sm((u - 0.5) / 0.15), t, 0.38); } },
+    st: (w, u, t) => { const a = put(w, "hero", 0.45, -5.6, 0.1, t, { expr: ex(u, [[0, "suspicious"], [0.5, "focus"]]), armL: -0.9 * sm((u - 0.45) / 0.15), armR: -0.9 * sm((u - 0.45) / 0.15), headPitch: -0.1 }, gy(0.45, -5.6) + Math.sin(Math.PI * cl((u - 0.45) / 0.15)) * 0.06); if (w.cam) w.burst.set(head(a), w.cam, sm((u - 0.5) / 0.15), t, 0.38); } },
   // 29 — caché dans les buissons : il saute dans le buisson, jumelles au cou
   { w: "Je me suis cache", focus: [V(-5, 0, -8), 8], cam: (w, u) => G(V(-1.2, 2.2, -5.4), V(-1.8, 2.0, -5.8), V(-3.9, 0.9, -7.7), V(-4.9, 0.8, -8.2), 44, u),
     st: (w, u, t) => { const k = sm(cl((u - 0.15) / 0.45)), x = -3.4 - k * 2.0, z = -7.4 - k * 1.0, y = 0.05 + Math.sin(k * Math.PI) * 0.9 - k * 0.3; const a = put(w, "hero", x, z, -0.9, t, { expr: ex(u, [[0, "focus"], [0.2, "shout"], [0.65, "suspicious"]]), armsUp: k > 0 && k < 1 ? 0.8 : 0, lean: k * 0.3 }, y);
@@ -216,7 +220,7 @@ const SHOTS: Shot[] = [
     fx: (u, t) => ({ shake: pulse(t, H2.slice(6), 0.06) * 0.7, speed: pulse(t, H2.slice(6), 0.06) * 0.3 }) },
   // 40 — Encore et encore : le héros de 3/4 gauche, perplexe
   { w: "Encore et encore", focus: [V(-5, 0, -8), 6], cam: (w, u) => G(V(-7.2, 1.35, -11.0), V(-6.9, 1.3, -10.8), V(-5.4, 1.12, -8.3), V(-5.4, 1.12, -8.3), 40, u, 36),
-    st: (w, u, t) => { const a = put(w, "hero", -5.4, -8.25, Math.PI, t, { expr: ex(u, [[0, "worried"], [0.5, "susL"]]), headYaw: -0.3, headPitch: Math.sin(t * 3) * 0.05 }, -0.05); (a.root.userData.bino as THREE.Object3D).visible = true; } },
+    st: (w, u, t) => { const a = put(w, "hero", -5.4, -8.25, Math.PI, t, { expr: ex(u, [[0, "worried"], [0.5, "susL"]]), headYaw: -0.3 + Math.sin(u * Math.PI * 2) * 0.25, headPitch: Math.sin(t * 3) * 0.05 }, -0.05); (a.root.userData.bino as THREE.Object3D).visible = true; } },
   // 41 — Maman doit l'aider à s'entraîner : 3/4 droit, sourire naïf
   { w: "Maman doit", focus: [V(-5, 0, -8), 6], cam: (w, u) => G(V(-3.6, 1.35, -11.0), V(-3.9, 1.3, -10.8), V(-5.4, 1.12, -8.3), V(-5.4, 1.12, -8.3), 40, u, 36),
     st: (w, u, t) => { const a = put(w, "hero", -5.4, -8.25, Math.PI, t, { expr: ex(u, [[0, "neutral"], [0.4, "smile"]]), headYaw: 0.3, headPitch: 0.08 * Math.sin(t * 7) }, -0.05); (a.root.userData.bino as THREE.Object3D).visible = true; } },
@@ -241,6 +245,10 @@ export const shotAt = (f: number) => { let i = 0; while (i + 1 < STARTS.length &
 export const uOf = (i: number, f: number) => { const a = STARTS[i], b = i + 1 < STARTS.length ? STARTS[i + 1] : TOTAL; return cl((f - a) / Math.max(1, b - a)); };
 export const SHOT_STARTS = STARTS;
 
+/** passants d'arrière-plan : marchent en continu sur les trottoirs, cachés s'ils passeraient trop près de la caméra */
+const EXTRA: [string, number, number, number][] = [["v1", 5.5, 1.1, 0], ["v2", -5.5, -1.2, 40], ["v3", 5.6, -0.9, 85], ["v6", -5.6, 1.0, 120], ["v4", 5.4, 1.4, 160], ["v5", -5.4, -1.3, 200]];
+const extras = (w: World, t: number) => { const c = w.cam?.position; for (const [k, z, sp, off] of EXTRA) { const a = w.actors[k]; if (a.root.visible) continue;
+    const x = ((((t * sp + off) % 90) + 90) % 90) - 45; if (c && (Math.hypot(x - c.x, z - c.z) < 7 || Math.abs(x) < 3.5)) continue; put(w, k, x, z, sp > 0 ? Math.PI / 2 : -Math.PI / 2, t, { walk: 1.1, expr: "smile" }); } };
 /** remet le décor à zéro puis applique le plan */
 export const applyShot = (w: World, i: number, u: number, t: number) => {
   for (const a of Object.values(w.actors)) { a.root.visible = false; a.lArm.visible = true; a.rArm.visible = true; }
@@ -253,6 +261,7 @@ export const applyShot = (w: World, i: number, u: number, t: number) => {
   w.vil.tick(t);
   const s = SHOTS[i]; w.vil.focus(s.focus?.[0] ?? V(0, 0, -6), s.focus?.[1] ?? 20, s.sun);
   s.st?.(w, u, t);
+  if (!s.inside && i > 0) extras(w, t);
   return s;
 };
 export const fxOf = (i: number, u: number, t: number): Fx => SHOTS[i].fx?.(u, t) ?? {};

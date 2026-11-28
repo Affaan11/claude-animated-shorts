@@ -118,7 +118,7 @@ const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) =
 const hatchTex = () => ctex("hatch", 128, 128, (g) => { g.fillStyle = "#f6f4ee"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "rgba(40,40,48,0.35)"; g.lineWidth = 1.5;
   for (let i = -128; i < 256; i += 9) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.stroke(); } }, true);
 /** visage (fond transparent), version « Le Facteur » : yeux à iris + reflets, paupières, sourcils épais, petit nez, bouches expressives */
-export const faceTex = (s: Spec, e: Expr) => ctex(`face_${s.name}_${e}`, 256, 256, (g) => {
+export const faceTex = (s: Spec, e: Expr, blink = false) => ctex(`face_${s.name}_${e}${blink ? "_b" : ""}`, 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
   const ink = "#1d140f", ey = 108, lx = 84, rx = 172, skin = s.skin, iris = s.eye ?? "#6a4428";
   const mouthY = s.bigBeard ? 186 : 178;
@@ -126,7 +126,7 @@ export const faceTex = (s: Spec, e: Expr) => ctex(`face_${s.name}_${e}`, 256, 25
   if (s.bigBeard) { // barbe noire : masse dense qui mange le bas du visage, bouche dégagée
     g.fillStyle = s.bigBeard; g.beginPath(); g.moveTo(0, 118); g.quadraticCurveTo(30, 150, 70, 150); g.quadraticCurveTo(128, 136, 186, 150); g.quadraticCurveTo(226, 150, 256, 118); g.lineTo(256, 256); g.lineTo(0, 256); g.fill();
     for (let i = 0; i < 900; i++) { const x = hash(i, 21) * 256, y = 140 + hash(i, 22) * 116; g.strokeStyle = `rgba(${hash(i, 23) < 0.5 ? "255,255,255,0.07" : "0,0,0,0.25"})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(i, 24) - 0.5) * 6, y + 8 + hash(i, 25) * 8); g.stroke(); } }
-  const shut = ["happy", "laugh", "proud"].includes(e);
+  const shut = blink || ["happy", "laugh", "proud"].includes(e);
   const big = e === "shock" ? 1.32 : e === "scared" ? 1.18 : 1;
   const lid = ({ suspicious: 0.5, susL: 0.5, susR: 0.5, smug: 0.42, focus: 0.38, sick: 0.55, sad: 0.25, angry: 0.22, tired: 0.6 } as Record<string, number>)[e] ?? 0.08;
   const look = e === "susL" ? -9 : e === "susR" || e === "suspicious" ? 9 : 0, pr = e === "shock" || e === "scared" ? 0.55 : 1;
@@ -219,12 +219,12 @@ const torsoTex = (s: Spec) => ctex(`torso_${s.name}`, 256, 256, (g) => {
 export type Pose = {
   walk?: number; wave?: "L" | "R" | "both"; cheer?: boolean; armsUp?: number; point?: number; bang?: boolean; pull?: number;
   yaw?: number; headYaw?: number; headPitch?: number; expr?: Expr; talk?: boolean; sit?: boolean; swim?: boolean; look?: number;
-  reach?: number; hold?: number; dribble?: number; knock?: boolean; cover?: number; lean?: number; carry?: boolean; armL?: number; armR?: number;
+  reach?: number; hold?: number; dribble?: number; noBlink?: boolean; knock?: boolean; cover?: number; lean?: number; carry?: boolean; armL?: number; armR?: number;
 };
 export class Actor {
   root = new THREE.Group(); body = new THREE.Group(); s: Spec;
   lArm = new THREE.Group(); rArm = new THREE.Group(); lLeg = new THREE.Group(); rLeg = new THREE.Group(); neck = new THREE.Group(); torso: THREE.Mesh;
-  face: THREE.Mesh; seed: number; belly?: THREE.Mesh; radio?: THREE.Group; led?: THREE.Mesh; torch?: THREE.Group;
+  face: THREE.Mesh; seed: number; cur: Expr = "smile"; belly?: THREE.Mesh; radio?: THREE.Group; led?: THREE.Mesh; torch?: THREE.Group;
   constructor(s: Spec, scale = 0.36, seed = 0) {
     this.s = s; this.seed = seed;
     const k = s.baby ? 0.6 : s.kid ? 0.72 : 1, legH = s.baby ? 0.75 : s.kid ? 1.3 : 2;
@@ -409,7 +409,10 @@ export class Actor {
     this.neck.rotation.set(p.headPitch ?? 0.03 * Math.sin(ph * 0.25), (p.headYaw ?? 0) + 0.08 * Math.sin(ph * 0.17 + 2), 0.03 * Math.sin(ph * 0.21));
     let e = p.talk && Math.sin(t * 14) > 0.2 ? "shout" : p.expr;
     if (this.s.kind && e && !["smile", "happy", "laugh", "proud", "gummy"].includes(e)) e = "smile"; // le facteur sourit toujours
-    if (e) { const m = this.face.material as THREE.MeshStandardMaterial, tx = faceTex(this.s, e); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } }
+    if (e) this.cur = e; e = this.cur;
+    // clignement des yeux naturel (~ toutes les 3 à 4 s, 4 images), jamais sur une expression yeux fermés ou de choc
+    const bp = (t + this.seed * 0.73) % (3.1 + (this.seed % 3) * 0.4), blink = bp < 0.13 && !p.noBlink && !['happy', 'laugh', 'proud', 'shock', 'scared'].includes(e);
+    { const m = this.face.material as THREE.MeshStandardMaterial, tx = faceTex(this.s, e, blink); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } }
     return this;
   }
 }

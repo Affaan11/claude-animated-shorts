@@ -1,6 +1,6 @@
 # Le Facteur : sous-titres ASS, STRICTEMENT un mot à la fois (règle du 2026-11-28), contour plus fin et arrondi (bord adouci), onomatopées HUSS en MAJUSCULES.
 import json, re
-W = json.load(open("voix/words_v2.json", encoding="utf-8"))
+W = json.load(open("voix/words_v3.json", encoding="utf-8"))
 clean = lambda w: re.sub(r"[.,:;!?]+$", "", w.replace("«", "").replace("»", "").replace("…", "").replace('"', "")).strip()
 CW = [dict(t=clean(w["w"]), s=w["s"], e=w["e"], p=bool(re.search(r"[.,:;!?…]$", w["w"].strip()))) for w in W]
 CW = [c for c in CW if c["t"]]

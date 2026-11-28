@@ -65,3 +65,9 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - « Du mouvement tout le temps » = aussi des **petits détails graphiques ponctuels**, jamais en boucle : légers traits blancs de brillance au-dessus du crâne chauve sur « chauve », **confettis qui tombent ~2 s** (comme un pétard) quand on parle d'anniversaire, étincelles sur un cadeau, feuilles qui volent quand on saute dans un buisson, poussière derrière un véhicule, vapeur de soupe, traits de surprise ou de soupçon autour d'une tête… Un détail de ce genre dans presque chaque plan.
 - Accessoires **crédibles et complets** (une vraie poussette : nacelle, capote, châssis, poignée) ; un personnage assis dedans ne doit rien laisser dépasser de bizarre (bébé sans bras dans la poussette).
 - Plan collé à une vitre : **aucun montant de fenêtre** devant le personnage.
+
+## Mouvements (retour du 2026-11-28)
+- Caméra : **uniquement des mouvements fluides et intentionnels** (glissé latéral, courbe, zoom/travelling droit, grue). **Jamais** de flottement aléatoire, de tangage ni de roulis « caméra à l'épaule ».
+- Tremblement de caméra seulement **très léger et motivé** (chaque rebond de balle, impact, freinage).
+- Personnages : micro-actions qui racontent le texte (petit saut à chaque dribble, éclat de rire bras levés après un temps neutre, soupir, frissons de fièvre, saut de joie, épaules qui retombent, poings serrés…), avec **aucune interpénétration** (bras qui traversent un autre bras ou un objet).
+- Effets graphiques blancs qui soulignent : traits autour de la balle à l'impact, traits autour des cheveux sur « cheveux », traits ondulés du rire, de la fièvre…

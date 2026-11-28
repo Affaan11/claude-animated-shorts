@@ -19,6 +19,10 @@ const Inner: React.FC = () => {
   const f = useCurrentFrame();
   const { camera, scene, invalidate, gl } = useThree();
   const w = useMemo(() => { const root = new THREE.Group(); const w: World & { root: THREE.Group } = Object.assign(buildWorld(root), { root }); return w; }, []);
+  // poussières de lumière qui flottent devant la caméra (extérieurs)
+  const motes = useMemo(() => { const n = 70, pos = new Float32Array(n * 3); for (let k = 0; k < n; k++) { pos[k * 3] = (hash(k, 1) - 0.5) * 3; pos[k * 3 + 1] = (hash(k, 2) - 0.5) * 4; pos[k * 3 + 2] = -1.2 - hash(k, 3) * 4; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff6dc", size: 0.022, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    m.frustumCulled = false; return m; }, []);
   const fx = useMemo(() => ({ bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.35, luminanceThreshold: 0.95, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7, levels: 8 }),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
     smaa: new SMAAEffect({ preset: SMAAPreset.ULTRA }), vig: new VignetteEffect({ offset: 0.3, darkness: 0.35 }) }), []);
@@ -38,11 +42,13 @@ const Inner: React.FC = () => {
   const sh = ef.shake ?? 0; if (sh > 0) { cam.position.add(new THREE.Vector3((hash(f, 1) - 0.5) * 0.12 * sh, (hash(f, 2) - 0.5) * 0.12 * sh, 0)); cam.rotateZ((hash(f, 3) - 0.5) * 0.03 * sh); }
   if (c.roll) cam.rotateZ(c.roll);
   cam.fov = c.fov; cam.near = 0.03; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  motes.visible = !inside && i < 43; motes.position.copy(cam.position); motes.quaternion.copy(cam.quaternion); motes.updateMatrix();
+  { const p = motes.geometry.attributes.position as THREE.BufferAttribute; for (let k = 0; k < p.count; k++) { p.setX(k, (hash(k, 1) - 0.5) * 3 + Math.sin(t * 0.3 + k) * 0.25); p.setY(k, ((((hash(k, 2) * 4 + t * 0.08 * (0.5 + hash(k, 4))) % 4) + 4) % 4) - 2); } p.needsUpdate = true; }
   applyShot(w, i, u, t);   // second passage : les éléments qui suivent la caméra (traits de soupçon)
   const dbg = (getInputProps() as { dbg?: number[] }).dbg; if (dbg) { cam.position.set(dbg[0], dbg[1], dbg[2]); cam.lookAt(dbg[3], dbg[4], dbg[5]); cam.updateMatrixWorld(true); }
   useEffect(() => { const h = delayRender(`frame ${f}`); let done = false; const finish = () => { if (!done) { done = true; continueRender(h); } };
     const unsub = addAfterEffect(() => { unsub(); finish(); return true; }); invalidate(); return () => { unsub(); finish(); }; }, [f, invalidate]);
-  return (<><primitive object={w.root} dispose={null} />{chain}</>);
+  return (<><primitive object={w.root} dispose={null} /><primitive object={motes} dispose={null} />{chain}</>);
 };
 
 /** traits de mouvement : tirets blancs radiaux sur les bords de l'image, renouvelés à chaque image */
