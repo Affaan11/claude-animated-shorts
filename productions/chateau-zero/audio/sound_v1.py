@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""« Notre Château » (départ à 0 abonné) — bande-son v1 : voix (voix/voix_off_v9.wav) + musique commune (bunker/musique, x1,2)
+"""« Notre Château » (départ à 0 abonné) — bande-son v1 : voix (voix/voix_off_v10.wav) + musique commune (bunker/musique, x1,2)
 + bruitages : cité vivante, effondrement, feu de camp, apparitions, chaque palier (bois, pierre, forge, pont-levis, catapulte,
 cloches de la cathédrale, clameur), armée (marche, tambours, armures, sabots, pas de géants), villages en feu, minuteur, nuit, unités.
 Fin nette 0,2 s après le dernier mot. Voix > bruitages > musique. -14 LUFS.
@@ -10,9 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]; sys.path.insert(0, str(ROOT 
 from sound_kit import Kit
 D = pathlib.Path(__file__).parent; EP = D.parent; SR = 48000; LIB = ROOT / "productions/sfx_lib"
 MUS_GAIN = float(os.environ.get("MUS_GAIN", "1.0"))
-words = json.load(open(EP / "voix/words_v9.json", encoding="utf-8"))
+words = json.load(open(EP / "voix/words_v10.json", encoding="utf-8"))
 dec = lambda p, af=None: np.frombuffer(subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(p)] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32).astype(np.float64)
-v = dec(EP / "voix/voix_off_v9.wav")
+v = dec(EP / "voix/voix_off_v10.wav")
 LAST = [w for w in words if re.search(r"[a-zà-ÿ]", w["w"], re.I)][-1]
 FPS = 30; TOTAL = round((LAST["e"] + 0.2) * FPS); DUR = TOTAL / FPS; N = int(DUR * SR)
 voice = np.zeros(N); voice[: min(N, len(v))] = v[:N]
@@ -234,7 +234,7 @@ g0, g1 = S0("et même des géants"), S0("Ils ont déjà pris"); tt = g0 + ((0.12
 while tt < g1: k.thud(tt, 0.9, 38); k.impact(tt, 0.3, 30, 0.5); tt += 0.5           # pas de géant (calés sur le tremblement)
 fire(W("Ils ont déjà pris"), W("À leur tête"), -24); wind(W("Ils ont déjà pris"), W("À leur tête"), -30)
 k.whoosh(W("À leur tête") - 0.05, 1.0, 0.8); wardrum(W("À leur tête"), W("Et sans murailles"), -28, 96); k.sub_drop(W("bataille"), 0.4); cue("sting_soft", W("le Roi Noir") + 0.05, -26)
-cue("sting_hit", W("Ils seront là") + 0.02, -24); tick(W("Ils seront là") + 0.1, W("Et sans murailles"), -26)
+cue("sting_hit", W("Ils seront là") + 0.02, -24); cheer(W("Et le Roi Noir") + 0.5, W("Et sans murailles"), -22); roar(W("tout brûler") - 0.3, 1.2, -18); whooshfire(W("tout brûler"), -20); tick(W("Ils seront là") + 0.1, W("Et sans murailles"), -26)
 fire(W("Et sans murailles"), DUR, -26); wardrum(W("Et sans murailles"), W("Dis-moi"), -34, 80); wind(W("Et sans murailles"), W("Dis-moi"), -30)
 sparkle(W("Dis-moi") + 0.1, 0.8, -32)
 q0, q1 = S0("quel soldat"), S0("et abonne-toi")

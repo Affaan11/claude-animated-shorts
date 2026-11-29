@@ -1,7 +1,7 @@
 #!/bin/bash
 # superviseur : rend les morceaux manquants (50 images) avec N travailleurs en parallèle, relance tant qu'il en manque
 cd /home/user/claude-animated-tiktok/studio
-export OUT=/home/user/claude-animated-tiktok/productions/chateau-zero/render TOTAL=1735
+export OUT=/home/user/claude-animated-tiktok/productions/chateau-zero/render TOTAL=1801
 N=${N:-3}
 job() { a=$1; b=$((a+49)); [ $b -ge $TOTAL ] && b=$((TOTAL-1)); f=$OUT/chunks/c_$(printf %04d $a).mp4; [ -f $f ] && return
   T=/home/user/rtmp/c0_$a; rm -rf $T; mkdir -p $T; rm -f $f.tmp.mp4

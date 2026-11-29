@@ -245,6 +245,9 @@ const SHOTS: Shot[] = [
   { w: "Ils seront là", fr: "Le chef pointe vers la colline ; grue qui s'élève derrière lui : l'armée marche vers la colline au loin ; minuteur 48:00:00", g: DAY,
     cam: (w, u) => { const h = headOf(w.actors.chef); return G(h.clone().add(V(2.2, -0.8, 6.0)), h.clone().add(V(3, 5, -14)), h.clone().add(V(0, -0.3, 0)), h.clone().add(V(0, 1, 60)), 44, u, 46); },
     st: (w, u, t) => { chef(w, t, { point: sm(u * 4), talk: u < 0.4 }); } },
+  { w: "Et le Roi Noir", fr: "Contre-plongée : le Roi Noir rugit, poing levé, l'armée derrière lui ; la caméra recule en tremblant", g: DAY, fx: (u) => ({ shake: u > 0.35 ? 0.35 : 0, speed: u > 0.35 ? 0.3 : 0 }),
+    cam: (w, u) => { const h = headOf(w.actors.chef); return G(h.clone().add(V(-1.2, -1.3, 3.4)), h.clone().add(V(-2.2, -1.1, 6.2)), h.clone().add(V(0, 0.2, 0)), h.clone().add(V(0, 0.6, 0)), 46, u); },
+    st: (w, u, t) => { chef(w, t, { expr: u > 0.3 ? "shout" : "angry", armsUp: sm((u - 0.25) / 0.2), walk: u < 0.3 ? 1 : 0 }); } },
   // ——— Et sans murailles, on ne tiendra pas une nuit.
   { w: "Et sans murailles", fr: "Nuit : la colline nue, le guetteur près du feu, la lueur des torches ennemies derrière les collines", g: NIGHT,
     cam: (_w, u) => G(lc(10, 4.5, 30), lc(6, 3.2, 22), lc(2, 1.6, 6), lc(1, 2.4, 0), 44, u),

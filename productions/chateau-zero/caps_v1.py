@@ -1,6 +1,6 @@
 # Notre Château (départ à 0) : sous-titres ASS, narration un mot à la fois (règle du 2026-11-28).
 import json, re
-W = json.load(open("voix/words_v9.json", encoding="utf-8"))
+W = json.load(open("voix/words_v10.json", encoding="utf-8"))
 clean = lambda w: re.sub(r"[.,:;!?]+$", "", w.replace("«", "").replace("»", "").replace("…", "").replace('"', "")).strip()
 ts = lambda x: f"{int(x // 3600)}:{int(x % 3600 // 60):02d}:{x % 60:05.2f}"
 N = [dict(t=clean(w["w"]).lower(), s=w["s"], e=w["e"]) for w in W]; N = [c for c in N if c["t"]]
