@@ -78,3 +78,9 @@ avec plus de mouvement, des travellings, plus de détails et des expressions for
 - **Onomatopées** (CLAP, HUSS…) : un par un, en MAJUSCULES, **plus gros**, contour coloré (rouge pour CLAP).
 - **Toujours la voix du narrateur**, même pour les répliques des autres personnages (pas de seconde voix).
 - Nuit en extérieur : **nuit américaine** (bleutée mais très lisible).
+
+## Rendu premium « Toy Story » (décision du 2026-11-29, à appliquer à chaque nouvel épisode)
+- Viser un **dessin animé 3D extrêmement bien fait** : jeux de lumière, reflets, **dégradés de couleur** partout (cheveux, peau, vêtements, décor), ombres douces.
+- Lumière 3 points motivée avec **contre-jour** qui détoure les personnages, contraste chaud/froid, ombres de contact, halos et rais de lumière.
+- Matières de jouet : clearcoat et reflets d'environnement, peau avec faux SSS (bords rosés), catchlights dans les yeux, cheveux à reflet anisotrope et dégradé racine → pointe.
+- Plan détaillé : `productions/claps-ep01/look/plan_premium.md`.

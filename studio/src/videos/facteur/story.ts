@@ -86,7 +86,7 @@ const SHOTS: Shot[] = [
     st: (w, u, t) => { const h = w.vil.hoopAt, k = bounce(t, H1); for (const l of w.vil.lamps) if (Math.abs(l.position.x - h.x) < 5 && l.position.z > 0) l.visible = false;
       [["ballP", -0.6, -2.8], ["ballF", 0.6, -2.95]].forEach(([n, dx, dz], i) => { const hop = Math.max(0, Math.sin(Math.PI * cl(1 - k))) * 0.07; const a = put(w, n as string, h.x + (dx as number), h.z + (dz as number), Math.PI, t, { expr: ex(k, [[0, "focus"], [0.9, "smug"]]), dribble: k * 0.8, headPitch: 0.15 + k * 0.1 }, gy(h.x, h.z - 2.8) + hop);
         const hd = a.handL(), g0 = gy(hd.x, hd.z) + 0.12, b = w.balls[i]; b.visible = true; b.position.set(hd.x, hd.y - 0.14 + (g0 - (hd.y - 0.14)) * k, hd.z); b.rotation.x = t * 6; if (w.cam && i === 0) w.fx.shine(b.position.clone().add(V(0, 0.05, 0)), w.cam, pulse(t, H1, 0.1), t); }); },
-    fx: (u, t) => ({ speed: pulse(t, H1, 0.08) * 0.8, shake: pulse(t, H1, 0.05) * 0.12 }) },
+    fx: (u, t) => ({ speed: pulse(t, H1, 0.08) * 0.8, shake: pulse(t, H1, 0.07) * 1.1 }) },
   // 4 — Même nez : les « verts », zoom lent sur les deux nez identiques
   { w: "Meme nez", focus: [V(-32, 0, -5), 8], cam: (w, u) => G(V(-31.6, 1.4, 0.6), V(-31.6, 1.45, -0.4), V(-31.6, 1.25, -5.2), V(-31.6, 1.3, -5.2), 40, u, 36),
     st: (w, u, t) => { for (const [k, x] of [["vertP", -32.1], ["vertF", -31.15]] as [string, number][]) { const a = put(w, k, x, -5.3, 0, t, { expr: ex(u, [[0, "neutral"], [0.5, "smile"]]), headYaw: Math.sin(t * 2) * 0.06, headPitch: -0.05 }); w.fx.sparkle(head(a).add(V(0, -0.12, 0.02)), t - TW("nez") - (k === "vertF" ? 0.12 : 0), 0.06, 2, 0.12); } } },
@@ -240,7 +240,7 @@ const SHOTS: Shot[] = [
   { w: "j'ai colle", focus: [V(-2.5, 0, -10), 5], cam: () => ({ P: V(-2.55, 2.3, -12.6), T: V(-2.55, 2.25, -8.0), fov: 46 }),
     st: (w, u, t) => { const eT = W[W.length - 1].s, sh = t >= eT - 0.08; const k = sm(u / 0.55);
       const a = put(w, "hero", -2.55, -10.1 - k * 0.98, Math.PI, t, { expr: sh ? "shock" : ex(u, [[0, "suspicious"], [0.5, "focus"]]), lean: k * 0.12, armL: -1.9 * k, armR: -1.9 * k }, 1.17);
-      (a.root.userData.bino as THREE.Object3D).visible = true; w.vil.home.setCurtains(0); w.vil.home.glass[0].visible = false; w.vil.home.frames[0].visible = false; w.vil.home.muntins[0].forEach((m) => (m.visible = false)); if (sh && w.cam) w.burst.set(head(a), w.cam, 1, t, 0.4); w.vitre.visible = true; w.vitre.position.set(-2.55, 2.0, -11.42); w.inL.position.set(-2.4, 2.45, -12.15); w.inL.intensity = 9 + 3 * k; } }, // lumière chaude de l'intérieur sur le visage
+      (a.root.userData.bino as THREE.Object3D).visible = true; w.vil.home.setCurtains(0); w.vil.home.glass[0].visible = false; w.vil.home.frames[0].visible = false; w.vil.home.muntins[0].forEach((m) => (m.visible = false)); if (sh && w.cam) w.burst.set(head(a), w.cam, 1, t, 0.4); w.vitre.visible = true; w.vitre.position.set(-2.55, 2.0, -11.42); w.inL.position.set(-2.15, 2.85, -12.5); w.inL.intensity = 2.0 + 1.0 * k; } }, // lumière chaude de l'intérieur sur le visage
 ];
 
 // --------- index des plans (début = 2 images avant le premier mot du plan) ---------
