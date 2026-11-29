@@ -32,7 +32,7 @@ export const CAST0: Record<string, Spec> = {
 /** distribution du « Facteur » (Dans cette ville) : le fils roux, son sosie le facteur, le père chauve barbu, la mère, les familles-copies */
 const HERO = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#c4562c", mustache: "#a8441c", tinyMustache: true, freckles: true, eye: "#4f7d3c" };
 /** distribution des « Claps » : garçon roux sans moustache (tenue de jour / pyjama étoilé), parents, homme au chapeau, petite fille, figurants */
-const KID = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#c4562c", freckles: true, eye: "#4f7d3c", kid: true };
+const KID = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#b0602e", freckles: true, eye: "#4f7d3c", kid: true };
 export const CLA: Record<string, Spec> = {
   hero: { name: "chero", ...KID, top: "#2f8a7a", topDark: "#226a5e", sleeve: "#2f8a7a", pants: "#3a4462", shoes: "#efe9df", style: "hoodie" },
   heroPJ: { name: "cheroPJ", ...KID, top: "#1c2552", topDark: "#141b3e", sleeve: "#1c2552", pants: "#1c2552", shoes: "#1c2552", style: "tee", pj: true },
@@ -336,9 +336,14 @@ export class Actor {
     if (s.hair === "bun") { b(1.42, 0.36, 1.38, 0, 1.36, -0.02); b(1.42, 0.7, 0.28, 0, 1.0, -0.6); const bun = mesh(new THREE.SphereGeometry(0.42, 14, 10), hm, 0, 1.6, -0.45); h.add(bun); }
     if (s.hair === "bald") { b(0.18, 0.5, 1.0, -0.7, 0.85, -0.12); b(0.18, 0.5, 1.0, 0.7, 0.85, -0.12); b(1.3, 0.5, 0.2, 0, 0.85, -0.62); }
     if (s.hair === "redcurl" || s.hair === "mailcap" || s.hair === "baby") { // boucles rousses denses (le fils, le facteur, les sosies)
-      const cm = mat(s.hairCol, { roughness: 0.55, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color(s.hairCol).lerp(new THREE.Color("#ffd8a0"), 0.6) }, "curl");
-      const sg = new THREE.IcosahedronGeometry(1, 2), cap = s.hair === "mailcap", baby = s.hair === "baby";
-      const curl = (x: number, y: number, z: number, r: number) => { const o = mesh(sg, cm, x, y, z); o.scale.set(r, r * 0.92, r); o.rotation.set(x * 3, y * 5, z * 2); h.add(o); };
+      // roux cuivré naturel : 3 nuances mates (pas de rouge vif), mèches fines dessinées, petites boucles serrées
+      const strand = ctex("curlstrand2", 256, 256, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 700; i++) { g.strokeStyle = hash(i, 91) < 0.6 ? `rgba(90,40,10,${0.08 + hash(i, 92) * 0.14})` : `rgba(255,230,190,${0.1 + hash(i, 93) * 0.14})`; g.lineWidth = 0.8 + hash(i, 94) * 0.8;
+        const x = hash(i, 95) * 256, y = hash(i, 96) * 256; g.beginPath(); g.arc(x, y, 4 + hash(i, 97) * 7, hash(i, 98) * 6, hash(i, 98) * 6 + 2.6); g.stroke(); } }, true);
+      const shade = (k: number) => new THREE.Color(s.hairCol).offsetHSL(0, -0.12, k);
+      const cms = [-0.07, 0, 0.06].map((k, i) => mat(shade(k).getStyle(), { map: strand, bumpMap: strand, bumpScale: 1.5, roughness: 0.74, sheen: 0.5, sheenRoughness: 0.5, sheenColor: shade(0.25) }, "curl" + i)), cm = cms[1];
+      const sg = new THREE.IcosahedronGeometry(1, 3), cap = s.hair === "mailcap", baby = s.hair === "baby"; let ci = 0;
+      const curl = (x: number, y: number, z: number, r: number) => { const o = mesh(sg, cms[(ci++ * 7 + 3) % 3], x, y, z); o.scale.set(r, r * 0.88, r); o.rotation.set(x * 3, y * 5, z * 2); h.add(o);
+        const o2 = mesh(sg, cms[(ci + 1) % 3], x * 1.04 + (hash(ci, 31) - 0.5) * 0.12, y + (hash(ci, 32) - 0.3) * 0.1, z * 1.04 + (hash(ci, 33) - 0.5) * 0.12); o2.scale.setScalar(r * 0.62); h.add(o2); };
       if (baby) { for (let i = 0; i < 5; i++) curl(-0.15 + hash(i, 7) * 0.3, 1.33 + hash(i, 8) * 0.1, -0.1 + hash(i, 9) * 0.3, 0.13 + hash(i, 6) * 0.05); }
       else {
         if (!cap) b(1.36, 0.35, 1.32, 0, 1.2, -0.03, 0.15, 0, 0, cm);

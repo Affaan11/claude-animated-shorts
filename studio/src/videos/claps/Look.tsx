@@ -5,14 +5,14 @@ import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFra
 import { ThreeCanvas } from "@remotion/three";
 import { useThree, addAfterEffect } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
-import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, SMAAEffect, SMAAPreset } from "postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, SMAAEffect, SMAAPreset, DepthOfFieldEffect } from "postprocessing";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Village, V, groundH, banSign, clapDetector, bench, hydrant } from "./town";
 import { Actor, CLA, Expr, Pose } from "./chars";
 import { Bedroom, Stairwell, Kitchen } from "./interior";
 
 type Who = [string, number, number, number, Pose?, number?];   // nom, x, z, cap, pose, y (sinon sol)
-type View = { P: THREE.Vector3; T: THREE.Vector3; fov: number; focus?: [THREE.Vector3, number]; night?: boolean; inside?: boolean; who?: Who[]; lying?: boolean; lamp?: number; door?: number; torch?: boolean };
+type View = { dof?: number; F?: THREE.Vector3; P: THREE.Vector3; T: THREE.Vector3; fov: number; focus?: [THREE.Vector3, number]; night?: boolean; inside?: boolean; who?: Who[]; lying?: boolean; lamp?: number; door?: number; torch?: boolean };
 const H = (x: number, z: number) => groundH(x, z) + 0.21;
 const BR = V(0, -60, 0), SW = V(40, -60, 0), KI = V(80, -60, 0);   // pièces sous le terrain (fermées)
 const EX: Expr[] = ["neutral", "worried", "suspicious", "shock", "scared", "focus"];
@@ -21,13 +21,13 @@ const VIEWS: View[] = [
   // 0 : ouverture, vue aérienne basse sur la ville (beaucoup d'arbres, rues parallèles)
   { P: V(-70, 26, 60), T: V(-6, 1, -4), fov: 46, focus: [V(-20, 0, 0), 70], who: [["v1", -12, 5.4, 1.6, { walk: 1 }], ["v2", 6, -5.6, -1.6, { walk: 1 }], ["v8", -26, 5.2, 1.6, { walk: 1 }]] },
   // 1 : fin du travelling : le garçon marche sur le trottoir, le panneau d'interdiction au bord de la route
-  { P: V(-4.6, 1.3, 2.4), T: V(-0.4, 1.3, 5.6), fov: 42, focus: [V(-1, 0, 5), 14], who: [["hero", -1.0, 5.3, -2.1, { walk: 1, expr: "neutral" }], ["v3", 8, 5.6, -1.6, { walk: 1 }], ["v5", 14, -5.4, 1.6, { walk: 1 }]] },
+  { P: V(-4.4, 1.35, 2.6), T: V(-0.6, 1.2, 5.0), F: V(-1.0, 1.2, 5.4), fov: 42, focus: [V(-1, 0, 5), 14], who: [["hero", -1.0, 5.4, -1.75, { walk: 1, expr: "neutral" }], ["v3", 8, 5.6, -1.6, { walk: 1 }], ["v5", 14, -5.4, 1.6, { walk: 1 }]] },
   // 2 : garçon en tenue de jour (en pied, 3/4)
   { P: V(1.8, 1.0, 9.2), T: V(1.0, 0.8, 5.6), fov: 34, focus: [V(1, 0, 5.5), 8], who: [["hero", 1.0, 5.6, 0.45, { expr: "smile" }]] },
   // 3 : pyjama étoilé, en pied (face + 3/4)
   { inside: true, P: V(SW.x + 3.2, SW.y + 1.0, SW.z + 1.4), T: V(SW.x + 3.2, SW.y + 0.75, SW.z - 1.0), fov: 40, who: [["heroPJ", SW.x + 2.75, SW.z - 0.6, 0.2, { expr: "neutral" }, SW.y], ["heroPJ2", SW.x + 3.65, SW.z - 0.6, -0.7, { expr: "worried" }, SW.y]] },
   // 4 → 9 : expressions (pyjama)
-  ...EX.map((e): View => ({ inside: true, P: V(SW.x + 3.25, SW.y + 1.25, SW.z + 1.0), T: V(SW.x + 3.2, SW.y + 1.12, SW.z - 0.6), fov: 32, who: [["heroPJ", SW.x + 3.2, SW.z - 0.6, 0.12, { expr: e }, SW.y]] })),
+  ...EX.map((e): View => ({ inside: true, P: V(SW.x + 3.3, SW.y + 1.25, SW.z + 1.9), T: V(SW.x + 3.2, SW.y + 1.0, SW.z - 0.6), fov: 32, who: [["heroPJ", SW.x + 3.2, SW.z - 0.6, 0.12, { expr: e }, SW.y]] })),
   // 10 : chambre, garçon allongé les yeux ouverts (lune par la fenêtre)
   { inside: true, lying: true, P: V(BR.x + 1.2, BR.y + 2.0, BR.z + 1.9), T: V(BR.x - 1.4, BR.y + 0.6, BR.z - 1.0), fov: 46, lamp: 0 },
   // 11 : table de chevet, lampe allumée (réveil, livres, lampe torche, verre d'eau)
@@ -57,7 +57,7 @@ const build = () => {
   for (const k of [...Object.keys(CLA), "heroPJ2"]) { const a = new Actor(CLA[k === "heroPJ2" ? "heroPJ" : k], 0.36, seed++); a.root.visible = false; root.add(a.root); actors[k] = a; }
   actors.heroPJ.addTorch();
   // mobilier de rue des Claps : panneau d'interdiction, détecteur sur le lampadaire, banc, borne
-  banSign(vil.root, 1.8, 6.6, Math.PI); const lamp = [...vil.lamps].sort((a, b) => a.position.distanceTo(V(12, 0, 6)) - b.position.distanceTo(V(12, 0, 6)))[0]; clapDetector(lamp, Math.PI);
+  banSign(vil.root, 0.1, 4.55, -2.3); const lamp = [...vil.lamps].sort((a, b) => a.position.distanceTo(V(12, 0, 6)) - b.position.distanceTo(V(12, 0, 6)))[0]; clapDetector(lamp, Math.PI);
   bench(vil.root, -8, 6.5, Math.PI); hydrant(vil.root, 5.5, 4.6);
   const bed = new Bedroom(root, BR), sw = new Stairwell(root, SW), ki = new Kitchen(root, KI);
   return { root, vil, actors, bed, sw, ki };
@@ -70,11 +70,13 @@ const Inner: React.FC = () => {
   const fx = useMemo(() => ({ bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 0.9, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7, levels: 8 }),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
     smaa: new SMAAEffect({ preset: SMAAPreset.ULTRA }), vig: new VignetteEffect({ offset: 0.3, darkness: 0.4 }) }), []);
+  const dof = useMemo(() => new DepthOfFieldEffect(camera, { worldFocusRange: 2.5, bokehScale: 2.2, resolutionScale: 0.75 }), [camera]);
   const chain = useMemo(() => (
     <EffectComposer multisampling={0}>
+      <primitive object={dof} dispose={null} />
       <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.sat} dispose={null} />
       <primitive object={fx.bc} dispose={null} /><primitive object={fx.smaa} dispose={null} /><primitive object={fx.vig} dispose={null} />
-    </EffectComposer>), [fx]);
+    </EffectComposer>), [fx, dof]);
   const env = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const e = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return e; }, [gl]);
   useEffect(() => { gl.shadowMap.type = THREE.PCFSoftShadowMap; }, [gl]);
   const v = VIEWS[Math.min(f, VIEWS.length - 1)], night = !!v.night;
@@ -89,6 +91,9 @@ const Inner: React.FC = () => {
   w.bed.blanket.position.y = v.lying ? 0.8 : 0.66; w.bed.blanket.scale.y = v.lying ? 3.2 : 1;
   if (v.lying) { const a = w.actors.heroPJ, b = bedHead(); a.root.visible = true; a.pose(0.4, { expr: "worried", noBlink: true }); a.root.rotation.set(-Math.PI / 2, 0, 0); a.root.position.set(BR.x + b.x - BR.x, BR.y + 0.76, b.z + 0.57); }
   w.bed.setLamp(v.lamp ?? 0); if (w.actors.heroPJ.torch) w.actors.heroPJ.torch.visible = !!v.torch;
+  // flou de profondeur : net sur le personnage (ou le point visé), très léger en plan large
+  const ft = v.F ?? (v.who?.length ? (() => { const [, x, z, , , y] = v.who![0]; return V(x, (y ?? groundH(x, z)) + 1.2, z); })() : v.lying ? V(bedHead().x, BR.y + 0.8, bedHead().z - 0.6) : v.T);
+  dof.target = ft; dof.bokehScale = v.dof ?? (v.P.distanceTo(ft) > 20 ? 0.6 : 2.2); dof.cocMaterial.worldFocusRange = Math.max(1.5, v.P.distanceTo(ft) * 0.35);
   const cam = camera as THREE.PerspectiveCamera;
   const dbg = (getInputProps() as { dbg?: number[] }).dbg;
   cam.position.copy(v.P); cam.lookAt(v.T); if (dbg) { cam.position.set(dbg[0], dbg[1], dbg[2]); cam.lookAt(dbg[3], dbg[4], dbg[5]); }
