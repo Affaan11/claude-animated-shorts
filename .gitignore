@@ -101,3 +101,5 @@ productions/claps-ep01/voix/*.log
 productions/claps-ep01/final/
 productions/claps-ep01/render/chunks/
 productions/claps-ep01/render/*.log
+productions/facteur-ep01/voix/huss/raw_*.wav
+productions/facteur-ep01/voix/huss/huss_*.wav
