@@ -112,43 +112,44 @@ const torchOn = (w: World, a: Actor, k = 1) => { const tg = a.torch!; tg.visible
 const inBed = (w: World, t: number, rise: number, p: Pose = {}) => { const a = w.actors.heroPJ, b = w.bed.bed; a.root.visible = true; a.pose(t, { noBlink: true, ...p });
   const th = -Math.PI / 2 + rise * 1.15, hH = 0.4, hip = V(b.x, BR.y + 0.76, b.z + 0.57 - hH); a.root.rotation.set(th, 0, 0);
   a.root.position.set(hip.x, hip.y - hH * Math.cos(th), hip.z - hH * Math.sin(th)); return a; };
+const HB = () => V(BR.x - 2.3 + 0.75, BR.y + 0.9, BR.z - 2.2 + 1.15 - 0.55);
 const BH = () => V(BR.x - 2.3 + 0.75, BR.y, BR.z - 2.2 + 1.15);   // pied de la tête du lit (repère caméra)
 const SWD = () => SW.clone().add(V(-4.43, 2.8, 0.1));                   // porte des parents (seuil)
 
 const SHOTS: Shot[] = [
   // 1 — travelling (départ plus bas que Le Facteur) jusqu'au héros qui marche, panneau d'interdiction au bord de la route ; fin de 3/4 face
-  { w: "Dans cette ville", place: "day", focus: [V(-1, 0, 4), 30], cam: (w, u) => { const e = gl(u), P = new THREE.CatmullRomCurve3([V(-46, 16, 30), V(-26, 8, 16), V(-10, 3, 6), V(-4.4, 1.35, 2.6)]).getPoint(e);
-      return { P, T: L(V(-4, 1, 2), V(-0.6, 1.2, 5.0), sm(cl((u - 0.1) / 0.9))), fov: 46 - 4 * e }; },
+  { w: "Dans cette ville", place: "day", focus: [V(-1, 0, 4), 30], cam: (w, u) => { const e = gl(u), P = new THREE.CatmullRomCurve3([V(-46, 13, 1.0), V(-26, 6.5, 1.4), V(-11, 2.6, 2.2), V(-4.4, 1.35, 2.6)]).getPoint(e);
+      return { P, T: L(V(6, 1, 3), V(-0.6, 1.2, 5.0), sm(cl((u - 0.1) / 0.9))), fov: 46 - 4 * e }; },
     st: (w, u, t) => { const a = walkTo(w, "hero", 2.2, 5.5, -1.0, 5.35, u, t, { expr: ex(u, [[0, "neutral"], [0.6, "worried"]]), headYaw: u > 0.7 ? -0.5 : 0 }, 1.1); void a;
       for (const [k, x, z, d] of [["v1", -16, 5.3, 1], ["v2", 10, -5.6, -1], ["v8", -30, -5.5, 1], ["v3", 18, 5.6, -1], ["v6", -40, 5.4, 1]] as [string, number, number, number][]) walkTo(w, k, x, z, x + d * 4, z, u, t, { expr: "smile" });
       return V(-1.0 + (1 - u) * 3, 1.2, 5.4); } },
   // 2 — chaque nuit : léger zoom vers le héros allongé, yeux ouverts
-  { w: "Mais chaque nuit", place: "room", cam: (w, u) => G(BH().add(V(2.0, 2.1, 2.6)), BH().add(V(1.6, 1.8, 2.0)), BH().add(V(0, 0.75, 0.2)), BH().add(V(0, 0.75, 0.1)), 44, u, 40),
-    st: (w, u, t) => { inBed(w, t, 0, { expr: ex(u, [[0, "neutral"], [0.55, "worried"]]), headYaw: Math.sin(t) * 0.1 }); w.bed.setLamp(0); return BH().add(V(0, 0.85, 0.35)); } },
+  { w: "Mais chaque nuit", place: "room", cam: (w, u) => G(HB().add(V(1.6, 1.15, 1.7)), HB().add(V(1.2, 0.9, 1.25)), HB().add(V(0, -0.05, 0.15)), HB().add(V(0, 0, 0.1)), 42, u, 38),
+    st: (w, u, t) => { inBed(w, t, 0, { expr: ex(u, [[0, "neutral"], [0.55, "worried"]]), headYaw: Math.sin(t) * 0.1 }); w.bed.setLamp(0); return HB(); } },
   // 3 — j'entends la même chose. CLAP : plus proche, lampe allumée, yeux qui s'ouvrent grand
-  { w: "j'entends la meme", place: "room", cam: (w, u) => G(BH().add(V(1.3, 1.6, 1.7)), BH().add(V(1.0, 1.45, 1.35)), BH().add(V(0, 0.8, 0.25)), BH().add(V(0, 0.82, 0.25)), 40, u, 36),
+  { w: "j'entends la meme", place: "room", cam: (w, u) => G(HB().add(V(0.95, 0.7, 0.95)), HB().add(V(0.75, 0.6, 0.75)), HB().add(V(0, -0.02, 0.05)), HB().add(V(0, 0, 0.05)), 38, u, 34),
     st: (w, u, t) => { const c = CLAPS[0]; inBed(w, t, 0, { expr: et(t, [[0, "worried"], [c - 0.05, "shock"]]), headPitch: 0.1, headYaw: t > c ? 0.3 : 0 }); w.bed.setLamp(sm((u - 0.1) / 0.3));
-      if (w.cam) w.burst.set(BH().add(V(0, 1.0, 0.35)), w.cam, pulse(t, [c], 0.25), t, 0.32); return BH().add(V(0, 0.85, 0.35)); },
+      if (w.cam) w.burst.set(HB().add(V(0, 0.15, 0)), w.cam, pulse(t, [c], 0.25), t, 0.32); return HB(); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1 }) },
   // 4 — CLAP, CLAP. Comment c'est possible ? : il se redresse dans son lit
-  { w: "clap clap comment", place: "room", cam: (w, u) => G(BH().add(V(1.7, 1.3, 2.4)), BH().add(V(1.4, 1.4, 2.0)), BH().add(V(0, 0.9, 0.3)), BH().add(V(0, 1.15, 0.3)), 42, u, 38),
+  { w: "clap clap comment", place: "room", cam: (w, u) => G(HB().add(V(1.3, 0.55, 1.5)), HB().add(V(1.05, 0.7, 1.2)), HB().add(V(0, 0.05, 0.2)), HB().add(V(0, 0.35, 0.45)), 42, u, 38),
     st: (w, u, t) => { const k = sm((u - 0.15) / 0.45); inBed(w, t, k, { expr: ex(u, [[0, "shock"], [0.45, "scared"], [0.75, "suspicious"]]), headYaw: Math.sin(t * 2.4) * 0.35 * k }); w.bed.setLamp(1);
-      if (w.cam) w.burst.set(BH().add(V(0, 1.1 + k * 0.4, 0.5)), w.cam, pulse(t, CLAPS, 0.2), t, 0.32); return BH().add(V(0, 0.95 + k * 0.3, 0.45)); },
+      if (w.cam) w.burst.set(HB().add(V(0, 0.15 + k * 0.35, 0.4 * k)), w.cam, pulse(t, CLAPS, 0.2), t, 0.32); return HB().add(V(0, k * 0.35, 0.4 * k)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1, speed: pulse(t, CLAPS, 0.08) * 0.4 }) },
   // 5 — Ici, personne ne tape dans ses mains. Ni aux anniversaires : les invités lèvent les mains sans les claquer
-  { w: "Ici personne", place: "day", focus: [V(-34, 0, -9), 12], cam: (w, u) => G(V(-31.4, 2.6, -3.4), V(-32.4, 1.9, -4.6), V(-34, 1.3, -9), V(-34, 1.4, -9.2), 44, u, 40),
+  { w: "Ici personne", place: "day", focus: [V(-34, 0, -9), 12], cam: (w, u) => G(V(-31.2, 2.4, -3.2), V(-32.0, 1.9, -4.0), V(-34, 1.3, -9), V(-34, 1.4, -9.2), 46, u, 42),
     st: (w, u, t) => { w.partyG.visible = true; const up = sm((u - 0.35) / 0.25);
-      for (const [k, x, z, yaw, e] of [["v1", -35.6, -8.5, 1.3, "smile"], ["v4", -32.4, -8.4, -1.3, "happy"], ["v5", -34.6, -10.1, 0.4, "happy"], ["fille", -33.4, -10.0, -0.3, "smile"], ["v2", -34, -7.6, Math.PI, "smile"]] as [string, number, number, number, Expr][])
+      for (const [k, x, z, yaw, e] of [["v1", -35.6, -8.5, 1.3, "smile"], ["v4", -32.4, -8.4, -1.3, "happy"], ["v5", -34.6, -10.1, 0.4, "happy"], ["fille", -33.4, -10.0, -0.3, "smile"], ["v2", -35.9, -9.9, 0.8, "smile"]] as [string, number, number, number, Expr][])
         put(w, k, x, z, yaw, t, { expr: up > 0.5 ? "happy" : e, armsUp: up * (0.82 + 0.05 * Math.sin(t * 5 + x)) });
       w.fx.confetti(V(-34, 2.6, -9), t - TW("anniversaires"), 1.8); return V(-34, 1.3, -9); } },
   // 6 — ni aux mariages : les mariés et les invités lèvent les mains, sans claquer
-  { w: "ni aux mariages", place: "day", focus: [V(36, 0, -9), 12], cam: (w, u) => G(V(38.6, 1.5, -3.6), V(37.4, 1.6, -4.2), V(36, 1.5, -9.4), V(36, 1.55, -9.4), 42, u, 38),
+  { w: "ni aux mariages", place: "day", focus: [V(36, 0, -9), 12], cam: (w, u) => G(V(38.4, 1.7, -2.6), V(37.2, 1.7, -3.4), V(36, 1.6, -9.4), V(36, 1.6, -9.4), 44, u, 40),
     st: (w, u, t) => { w.arch.visible = true; const up = sm(u / 0.3);
       put(w, "mariee", 35.5, -9.2, 0.15, t, { expr: "happy", armsUp: up * 0.85 }); put(w, "marie", 36.5, -9.2, -0.15, t, { expr: "smile", armsUp: up * 0.8 });
-      for (const [k, x, z] of [["v3", 34.2, -7.4], ["v6", 37.9, -7.3], ["v8", 35.0, -6.6], ["v7", 37.1, -6.5]] as [string, number, number][]) put(w, k, x, z, Math.PI + (36 - x) * 0.2, t, { expr: "smile", armsUp: up * (0.75 + 0.1 * Math.sin(t * 4 + x)) });
+      for (const [k, x, z] of [["v3", 33.9, -8.6], ["v6", 38.1, -8.6], ["v8", 33.3, -9.6], ["v7", 38.7, -9.6]] as [string, number, number][]) put(w, k, x, z, (x < 36 ? 1 : -1) * 0.9, t, { expr: "smile", armsUp: up * (0.75 + 0.1 * Math.sin(t * 4 + x)) });
       w.fx.sparkle(V(36, 3.1, -9.5), t - TW("mariages"), 1.2, 8, 0.2); return V(36, 1.5, -9.2); } },
   // 7 — ni même à la fin d'un film : cinéma, le héros parmi les spectateurs, mains levées
-  { w: "ni meme a la fin", place: "cinema", cam: (w, u) => G(CI.clone().add(V(-1.8, 2.0, -2.6)), CI.clone().add(V(-1.2, 1.8, -2.2)), CI.clone().add(V(0, 1.1, 1.6)), CI.clone().add(V(0, 1.15, 1.5)), 46, u, 40),
+  { w: "ni meme a la fin", place: "cinema", cam: (w, u) => G(CI.clone().add(V(-2.4, 2.4, -3.9)), CI.clone().add(V(-1.4, 2.2, -3.5)), CI.clone().add(V(0, 1.5, 1.6)), CI.clone().add(V(0, 1.5, 1.5)), 40, u, 36),
     st: (w, u, t) => { const up = sm((u - 0.3) / 0.3);
       for (const [k, c, r, e] of [["hero", 0, 1, "suspicious"], ["v1", -1, 1, "smile"], ["v5", 1, 1, "happy"], ["v2", -2, 2, "smile"], ["v4", 2, 2, "happy"], ["v7", 0, 2, "smile"], ["v3", 1, 3, "smile"], ["v6", -1, 3, "neutral"]] as [string, number, number, Expr][]) {
         const p = CI.clone().add(V(c * 0.75, r * 0.3 + 0.42, 0.2 + r * 1.1 - 0.05)); const a = put(w, k, p.x, p.z, Math.PI, t, { sit: true, expr: k === "hero" ? ex(u, [[0, "neutral"], [0.5, "suspicious"]]) : e, armsUp: up * (k === "hero" ? 0.7 : 0.8), headYaw: k === "hero" ? -0.3 * up : 0 }, p.y + 0.45);
@@ -159,12 +160,12 @@ const SHOTS: Shot[] = [
     st: (w, u, t) => { const td = TW("disparu"), gone = t >= td;
       if (!gone) { const k = Math.abs(Math.sin(t * 10)); put(w, "chapeau", -50, 5.4, 0.2, t, { expr: "happy", armL: -1.5, armR: -1.5 }); const c = w.actors.chapeau; c.lArm.rotation.z = -0.45 + k * 0.35; c.rArm.rotation.z = 0.45 - k * 0.35; }
       else { w.hat.visible = true; const a = cl((t - td) / 0.45); w.hat.position.set(-50 + a * 0.15, gy(-50, 5.4) + 1.95 * (1 - a * a) + 0.02, 5.4 + a * 0.2); w.hat.rotation.set(a * 1.4, 0, a * 0.6); w.fx.dust(V(-50, gy(-50, 5.4) + 0.4, 5.4), t - td, V(0, 0, 0.3), 10); }
-      for (const [k, x, z, yaw] of [["v1", -51.6, 6.6, 2.2], ["v2", -48.3, 6.8, -2.3], ["v7", -51.0, 3.8, 0.9]] as [string, number, number, number][]) put(w, k, x, z, yaw, t, { expr: gone ? "shock" : "worried", cover: gone ? 0.6 : 0 });
+      for (const [k, x, z, yaw] of [["v1", -51.6, 6.6, 2.2], ["v2", -52.6, 4.9, 1.2], ["v7", -51.0, 3.8, 0.9]] as [string, number, number, number][]) put(w, k, x, z, yaw, t, { expr: gone ? "shock" : "worried", cover: gone ? 0.6 : 0 });
       return V(-50, 1.2, 5.4); }, fx: () => ({ grey: true }) },
   // 9 — …il y a six ou sept ans : zoom sur l'avis de recherche (couleurs normales)
-  { w: "il y a six", place: "day", focus: [V(-24, 0, 6.6), 8], cam: (w, u) => G(V(-24.2, 1.95, 3.6), V(-24.05, 1.92, 5.3), V(-24, 1.86, 6.6), V(-24, 1.88, 6.6), 40, u, 36), st: () => V(-24, 1.9, 6.6) },
+  { w: "il y a six", place: "day", focus: [V(-24, 0, 6.6), 8], cam: (w, u) => G(V(-24.2, 1.95, 3.4), V(-24.05, 1.92, 4.9), V(-24, 1.86, 6.6), V(-24, 1.88, 6.6), 40, u, 36), st: () => V(-24, 1.9, 6.6) },
   // 10 — en gris : la petite fille ramasse le chapeau
-  { w: "Personne ne l'a jamais", place: "day", focus: [V(-50, 0, 5), 10], cam: (w, u) => G(V(-48.6, 0.9, 7.8), V(-49.0, 1.0, 7.4), V(-50, 0.5, 5.6), V(-50, 0.75, 5.6), 40, u, 36),
+  { w: "Personne ne l'a jamais", place: "day", focus: [V(-50, 0, 5), 10], cam: (w, u) => G(V(-47.6, 1.45, 9.0), V(-48.0, 1.35, 8.5), V(-50, 0.6, 5.7), V(-50, 0.8, 5.7), 40, u, 36),
     st: (w, u, t) => { const k = sm((u - 0.2) / 0.4), f = put(w, "fille", -50.2, 5.9, Math.PI - 0.3, t, { expr: ex(u, [[0, "sad"], [0.6, "worried"]]), lean: (1 - Math.abs(2 * k - 1)) * 0.5, reach: k > 0.1 ? 0.6 : 0 });
       w.hat.visible = true; if (k < 0.5) { w.hat.position.set(-49.85, gy(-50, 5.4) + 0.02, 5.6); w.hat.rotation.set(1.4, 0, 0.6); } else { f.root.updateMatrixWorld(true); const h = f.handR(); w.hat.position.copy(h).add(V(0, -0.05, 0)); w.hat.rotation.set(0.3, 0, 0.2); }
       return V(-50, 0.8, 5.7); }, fx: () => ({ grey: true }) },
@@ -172,15 +173,15 @@ const SHOTS: Shot[] = [
   { w: "Alors j'ai decide", place: "room", cam: (w, u) => G(BH().add(V(1.9, 0.55, 2.3)), BH().add(V(1.7, 0.9, 1.9)), BH().add(V(1.2, 1.05, 0.9)), BH().add(V(1.2, 1.15, 0.9)), 44, u, 40),
     st: (w, u, t) => { w.bed.setLamp(1); put(w, "heroPJ", BH().x + 1.2, BH().z + 0.9, 0.9, t, { expr: ex(u, [[0, "worried"], [0.35, "focus"]]), headPitch: -0.05 }, BR.y); if (w.cam) w.fx.sparkle(BH().add(V(1.2, 1.3, 0.9)), t - TW("decide"), 0.35, 4, 0.12); return BH().add(V(1.2, 1.1, 0.9)); } },
   // 12 — À minuit, j'ai pris ma lampe torche : il attrape la lampe sur la table de chevet (réveil, livres)
-  { w: "A minuit", place: "room", cam: (w, u) => { const s = w.bed.stand; return G(s.clone().add(V(0.9, 0.55, 1.1)), s.clone().add(V(0.7, 0.45, 0.9)), s.clone().add(V(0, 0.15, 0)), s.clone().add(V(0.1, 0.25, 0.1)), 42, u, 38); },
-    st: (w, u, t) => { w.bed.setLamp(1); const s = w.bed.stand, k = sm((u - 0.25) / 0.35), grab = u > 0.6; const a = put(w, "heroPJ", s.x + 0.55, s.z + 0.55, -2.4, t, { expr: grab ? "focus" : "suspicious", armR: -1.1 - k * 0.5, headPitch: 0.3 }, BR.y);
+  { w: "A minuit", place: "room", cam: (w, u) => { const s = w.bed.stand; return G(s.clone().add(V(1.5, 0.75, 0.55)), s.clone().add(V(1.25, 0.65, 0.45)), s.clone().add(V(0, 0.2, 0.1)), s.clone().add(V(0.15, 0.35, 0.2)), 44, u, 40); },
+    st: (w, u, t) => { w.bed.setLamp(1); const s = w.bed.stand, k = sm((u - 0.25) / 0.35), grab = u > 0.6; const a = put(w, "heroPJ", s.x + 0.25, s.z + 0.8, -2.85, t, { expr: grab ? "focus" : "suspicious", armR: -1.1 - k * 0.5, headPitch: 0.3 }, BR.y);
       w.bed.torch.visible = !grab; a.torch!.visible = grab; return s.clone().add(V(0.1, 0.1, 0.1)); } },
   // 13 — J'ai fouillé chaque rue : nuit américaine, torche allumée, il regarde des deux côtés
-  { w: "J'ai fouille chaque rue", place: "night", focus: [V(-12, 0, 5), 14], cam: (w, u) => G(V(-9.0, 1.2, 8.6), V(-8.6, 1.3, 8.0), V(-12.5, 1.1, 5.4), V(-10.8, 1.1, 5.4), 46, u, 42),
+  { w: "J'ai fouille chaque rue", place: "night", focus: [V(-12, 0, 5), 14], cam: (w, u) => G(V(-9.4, 1.25, 2.4), V(-8.8, 1.3, 2.8), V(-13, 1.15, 5.4), V(-11.2, 1.15, 5.4), 46, u, 42),
     st: (w, u, t) => { const a = walkTo(w, "heroPJ", -15, 5.4, -11, 5.4, u, t, { expr: "suspicious", armR: -1.35, headYaw: Math.sin(u * Math.PI * 2) * 0.7 }, 0.9); a.root.rotation.y += Math.sin(u * Math.PI * 2) * 0.35; torchOn(w, a); return V(-13 + u * 4, 1.1, 5.4); } },
   // 14 — chaque maison : autre angle, il éclaire une façade
-  { w: "chaque maison", place: "night", focus: [V(16, 0, -7), 14], cam: (w, u) => G(V(12.8, 0.9, -3.4), V(13.4, 1.0, -3.8), V(16, 1.6, -8), V(16.2, 1.8, -8.2), 46, u),
-    st: (w, u, t) => { const a = put(w, "heroPJ", 15.4, -6.2, Math.PI - 0.3 + Math.sin(t * 2) * 0.1, t, { expr: "focus", armR: -1.7 }); torchOn(w, a); return V(15.4, 1.1, -6.2); } },
+  { w: "chaque maison", place: "night", focus: [V(13, 0, -7), 14], cam: (w, u) => G(V(10.4, 1.0, -2.4), V(10.9, 1.05, -2.9), V(14.2, 1.7, -9.5), V(14.4, 1.9, -9.6), 46, u),
+    st: (w, u, t) => { const a = put(w, "heroPJ", 12.6, -6.6, Math.PI - 0.35 + Math.sin(t * 2) * 0.12, t, { expr: ex(u, [[0, "suspicious"], [0.5, "susR"]]), armR: -1.7 }); torchOn(w, a); return V(12.6, 1.1, -6.6); } },
   // 15 — chaque pièce : caméra dans une pièce, il regarde par la fenêtre depuis dehors, torche braquée
   { w: "chaque piece", place: "room", cam: (w, u) => G(RO.clone().add(V(0.9, 1.4, -0.6)), RO.clone().add(V(0.6, 1.45, 0.0)), RO.clone().add(V(0, 1.45, 2.4)), RO.clone().add(V(0, 1.45, 2.4)), 44, u, 40),
     st: (w, u, t) => { w.ro.setCurtains(0); w.moonRO.intensity = 2.4; const a = put(w, "heroPJ", RO.x + 0.1, RO.z + 3.0, Math.PI, t, { expr: ex(u, [[0, "suspicious"], [0.5, "susL"]]), armR: -1.45, headYaw: Math.sin(t * 2.5) * 0.25 }, RO.y); torchOn(w, a, 0.8); return RO.clone().add(V(0, 1.4, 3.0)); } },
@@ -188,7 +189,7 @@ const SHOTS: Shot[] = [
   { w: "Silence", place: "night", focus: [V(12, 0, 5), 12], cam: (w, u) => G(V(9.6, 0.8, 1.8), V(10.2, 1.2, 2.6), V(10.9, 1.1, 4.6), V(12, 3.2, 5.8), 48, u, 44),
     st: (w, u, t) => { const k = sm((u - 0.3) / 0.4); const a = put(w, "heroPJ", 10.8, 4.6, 0.75, t, { expr: ex(u, [[0, "suspicious"], [0.7, "neutral"]]), armR: -1.4 - k * 1.0, headPitch: -0.45 * k }); torchOn(w, a); return V(11, 1.1 + 2 * k, 5); } },
   // 17 — Et là, je l'ai entendu. CLAP ! : gros plan, il écarquille les yeux, traits de surprise
-  { w: "Et la je", place: "night", focus: [V(11, 0, 5), 8], cam: (w, u) => G(V(9.6, 1.05, 3.1), V(9.9, 1.05, 3.5), V(10.8, 1.0, 4.6), V(10.8, 1.02, 4.6), 38, u, 32),
+  { w: "Et la je", place: "night", focus: [V(11, 0, 5), 8], cam: (w, u) => G(V(9.6, 1.45, 3.1), V(9.9, 1.42, 3.5), V(10.8, 1.38, 4.6), V(10.8, 1.38, 4.6), 38, u, 32),
     st: (w, u, t) => { const c = TW("clap", 3), a = put(w, "heroPJ", 10.8, 4.6, 0.75 + (t > c ? -0.4 : 0), t, { expr: et(t, [[0, "neutral"], [c - 0.06, "shock"]]), armR: -1.2, headYaw: t > c ? -0.3 : 0 }); torchOn(w, a, 0.6);
       if (w.cam) w.burst.set(head(a), w.cam, sm((t - c) / 0.15), t, 0.36); return head(a).add(V(0, -0.15, 0)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.3, speed: pulse(t, CLAPS, 0.1) * 0.7 }) },
