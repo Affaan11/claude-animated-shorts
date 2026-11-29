@@ -37,3 +37,4 @@ D=sylls("raw_D0.wav",[(0.02,0.46),(0.56,0.94),(1.03,1.37),(1.42,1.74),(1.81,2.19
 sf.write("huss_A_heusse_avecH.wav",place([addH(s) for s in A]),SR)
 sf.write("huss_B_hasse_avecH.wav",place([addH(s) for s in D]),SR)
 sf.write("huss_C_heusse_sansH.wav",place(A),SR)
+sf.write("huss_A_gap.wav",place([addH(s) for s in A],group_gap=0.32),SR)
