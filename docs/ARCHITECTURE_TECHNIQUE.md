@@ -117,3 +117,8 @@ audio muettes des morceaux (`-an`). Mux : audio complété/coupé à la durée v
 - Retouche d'un seul plan : ne rendre que ses images (`node scripts/render.mjs <comp> <out> 1 <a-b> 1 '<props>'`),
   puis recoller avec les images inchangées du morceau précédent (filtre `select` + `concat`, CRF 12) avant `assemble.sh`.
   Seul le son change : remixer puis relancer uniquement la partie mux d'`assemble.sh` (aucun rendu).
+
+## Rendus longs en session cloud (constat du 2026-11-29, *Les Claps*)
+- Le conteneur est **récupéré quand la session reste inactive** : les processus en arrière-plan (`nohup`, chien de garde) meurent avec lui (deux redémarrages pendant la nuit).
+- Règle : pendant un rendu, **rester actif au premier plan** (attentes de ~10 min enchaînées) jusqu'à l'assemblage ; les morceaux déjà rendus survivent sur le disque, `sup_*.sh` reprend les manquants.
+- Assemblage : concaténer les morceaux avec le **filtre** `concat` (et non le démuxeur `-f concat` + `select`, qui mélange l'ordre des images).
