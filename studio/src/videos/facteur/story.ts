@@ -18,7 +18,8 @@ const find = (frag: string) => { const f = norm(frag).split(/\s+/); for (let i =
 /** instant d'un mot (recherche globale, n-ième occurrence) */
 const TW = (frag: string, nth = 0) => { const f = norm(frag).split(/\s+/); let c = 0; for (let i = 0; i < WN.length; i++) if (f.every((x, k) => WN[i + k] === x)) { if (c++ === nth) return W[i].s; } return 0; };
 const HUSS = W.map((w, i) => (norm(w.w) === "huss" ? i : -1)).filter((i) => i >= 0);
-const H1 = HUSS.slice(0, 6).map((i) => W[i].s), H2 = HUSS.slice(6).map((i) => W[i].s);
+// HUSS des basketteurs refaits (« heusse », x1,4, voix_off_v4 / words_v4.json) ; le découpage des plans garde words.json (v3)
+const H1 = [3.698, 3.955, 4.212, 4.698, 4.955, 5.212], H2 = HUSS.slice(6).map((i) => W[i].s);
 
 const sm = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
 const gl = (x: number) => { const t = Math.min(1, Math.max(0, x)); return 0.4 * t + 0.6 * sm(t); };
@@ -35,7 +36,7 @@ const bounce = (t: number, ts: number[]) => { if (t < ts[0]) return sm((t - (ts[
   let i = 0; while (i < n - 1 && t >= ts[i + 1]) i++; const p = (t - ts[i]) / (ts[i + 1] - ts[i]); return Math.abs(Math.cos(p * Math.PI)) ** 1.6; };
 
 export type Fx = { shake?: number; bino?: boolean; speed?: number; flash?: number };
-export type World = { vil: Village; actors: Record<string, Actor>; tr: THREE.Group; dadCar: THREE.Group; balls: THREE.Group[]; P: Record<string, THREE.Object3D>; bed: Room; liv: Room; burst: Burst; fx: Fx3D; vitre: THREE.Mesh; cam?: THREE.Camera };
+export type World = { vil: Village; actors: Record<string, Actor>; tr: THREE.Group; dadCar: THREE.Group; balls: THREE.Group[]; P: Record<string, THREE.Object3D>; bed: Room; liv: Room; burst: Burst; fx: Fx3D; vitre: THREE.Mesh; inL: THREE.PointLight; cam?: THREE.Camera };
 type Shot = { w: string; cam: (w: World, u: number, t: number) => Cam; st?: (w: World, u: number, t: number) => void; fx?: (u: number, t: number) => Fx; sun?: THREE.Vector3; focus?: [THREE.Vector3, number]; inside?: boolean };
 
 export const buildWorld = (root: THREE.Object3D): World => {
@@ -53,7 +54,8 @@ export const buildWorld = (root: THREE.Object3D): World => {
   const burst = new Burst(); root.add(burst.root); const fx = new Fx3D(); root.add(fx.root);
   const vitre = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.45), new THREE.MeshPhysicalMaterial({ color: "#cfe4f4", roughness: 0.05, transparent: true, opacity: 0.16, clearcoat: 1, side: THREE.DoubleSide }));
   root.add(vitre);
-  return { vil, actors, tr, dadCar, balls, P, bed, liv, burst, fx, vitre };
+  const inL = new THREE.PointLight("#ffd29a", 0, 6, 2); root.add(inL); // lumière intérieure (vestibule, visage contre la vitre) ; éteinte ailleurs
+  return { vil, actors, tr, dadCar, balls, P, bed, liv, burst, fx, vitre, inL };
 };
 
 // ---------- placement ----------
@@ -204,7 +206,9 @@ const SHOTS: Shot[] = [
     fx: () => ({ bino: true }) },
   // 35 — il entre sans lettre, la porte se ferme
   { w: "Il est entre", focus: [V(0, 0, -10), 7], cam: (w, u) => G(V(-1.8, 1.7, -6.8), V(-1.5, 1.7, -7.3), V(0, 1.4, -11.0), V(0, 1.45, -11.2), 44, u),
-    st: (w, u, t) => { const lf = w.vil.home.door.userData.leaf as THREE.Group; lf.rotation.y = 1.5 * (1 - sm((u - 0.65) / 0.25)); w.vil.home.doorway!.visible = lf.rotation.y > 0.05; if (u < 0.75) walkTo(w, "facteur", 0.3, -10.4, 0, -12.6, sm(u / 0.75), t, { expr: "happy" }); w.vil.home.posts[0].visible = false; } },
+    st: (w, u, t) => { const lf = w.vil.home.door.userData.leaf as THREE.Group; lf.rotation.y = 1.5 * (1 - sm((u - 0.68) / 0.24)); const hm = w.vil.home; hm.vest!.visible = lf.rotation.y > 0.02; hm.doorBack!.visible = false; hm.doorway!.visible = false;
+      w.inL.position.set(0, 2.55, -12.9); w.inL.intensity = lf.rotation.y > 0.02 ? 6 : 0; // vraie ouverture : il entre dans le vestibule éclairé, puis la porte se referme derrière lui
+      if (u < 0.74) walkTo(w, "facteur", 0.3, -10.4, 0.05, -13.3, sm(u / 0.74), t, { expr: "happy" }).root.position.y = 0.47; w.vil.home.posts[0].visible = false; } },
   // 36 — les rideaux se ferment
   { w: "Puis les rideaux", focus: [V(-2.5, 0, -11), 6], cam: (w, u) => G(V(-1.8, 2.6, -6.6), V(-2.2, 2.4, -8.2), V(-2.55, 2.0, -11.5), V(-2.55, 2.0, -11.5), 38, u),
     st: (w, u) => { w.vil.home.setCurtains(sm((u - 0.15) / 0.6)); } },
@@ -236,7 +240,7 @@ const SHOTS: Shot[] = [
   { w: "j'ai colle", focus: [V(-2.5, 0, -10), 5], cam: () => ({ P: V(-2.55, 2.3, -12.6), T: V(-2.55, 2.25, -8.0), fov: 46 }),
     st: (w, u, t) => { const eT = W[W.length - 1].s, sh = t >= eT - 0.08; const k = sm(u / 0.55);
       const a = put(w, "hero", -2.55, -10.1 - k * 0.98, Math.PI, t, { expr: sh ? "shock" : ex(u, [[0, "suspicious"], [0.5, "focus"]]), lean: k * 0.12, armL: -1.9 * k, armR: -1.9 * k }, 1.17);
-      (a.root.userData.bino as THREE.Object3D).visible = true; w.vil.home.setCurtains(0); w.vil.home.glass[0].visible = false; w.vil.home.frames[0].visible = false; w.vil.home.muntins[0].forEach((m) => (m.visible = false)); if (sh && w.cam) w.burst.set(head(a), w.cam, 1, t, 0.4); w.vitre.visible = true; w.vitre.position.set(-2.55, 2.0, -11.42); } },
+      (a.root.userData.bino as THREE.Object3D).visible = true; w.vil.home.setCurtains(0); w.vil.home.glass[0].visible = false; w.vil.home.frames[0].visible = false; w.vil.home.muntins[0].forEach((m) => (m.visible = false)); if (sh && w.cam) w.burst.set(head(a), w.cam, 1, t, 0.4); w.vitre.visible = true; w.vitre.position.set(-2.55, 2.0, -11.42); w.inL.position.set(-2.4, 2.45, -12.15); w.inL.intensity = 9 + 3 * k; } }, // lumière chaude de l'intérieur sur le visage
 ];
 
 // --------- index des plans (début = 2 images avant le premier mot du plan) ---------
@@ -253,8 +257,8 @@ const extras = (w: World, t: number) => { const c = w.cam?.position; for (const 
 export const applyShot = (w: World, i: number, u: number, t: number) => {
   for (const a of Object.values(w.actors)) { a.root.visible = false; a.lArm.visible = true; a.rArm.visible = true; }
   for (const o of Object.values(w.P)) o.visible = false;
-  w.tr.visible = false; w.dadCar.visible = false; w.balls.forEach((b) => (b.visible = false)); w.burst.root.visible = false; w.fx.reset(); w.vitre.visible = false;
-  const h = w.vil.home; if (h.doorway) h.doorway.visible = false; h.setCurtains(0); h.posts.forEach((p) => (p.visible = true)); h.frames.forEach((g) => (g.visible = true)); h.muntins.forEach((l) => l.forEach((m) => (m.visible = true))); w.vil.lamps.forEach((l) => (l.visible = true)); (h.door.userData.leaf as THREE.Group).rotation.y = 0; h.glass.forEach((g) => (g.visible = true));
+  w.tr.visible = false; w.dadCar.visible = false; w.balls.forEach((b) => (b.visible = false)); w.burst.root.visible = false; w.fx.reset(); w.vitre.visible = false; w.inL.intensity = 0;
+  const h = w.vil.home; if (h.doorway) h.doorway.visible = false; if (h.vest) h.vest.visible = false; if (h.doorBack) h.doorBack.visible = true; h.setCurtains(0); h.posts.forEach((p) => (p.visible = true)); h.frames.forEach((g) => (g.visible = true)); h.muntins.forEach((l) => l.forEach((m) => (m.visible = true))); w.vil.lamps.forEach((l) => (l.visible = true)); (h.door.userData.leaf as THREE.Group).rotation.y = 0; h.glass.forEach((g) => (g.visible = true));
   const gd = h.root.userData.garageDoor as THREE.Mesh; gd.scale.y = 1; gd.position.y = 1.15;
   w.vil.homeMail.flag.rotation.x = 0; w.vil.homeMail.box.rotation.set(0, 0, 0); for (const b of w.vil.homeBush) b.rotation.z = 0;
   (w.actors.hero.root.userData.bino as THREE.Object3D).visible = false;

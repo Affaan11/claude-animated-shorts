@@ -137,13 +137,18 @@ const fence = (p: THREE.Object3D, x0: number, x1: number, z: number, gap?: [numb
 // ---------- maisons ----------
 export type HouseOpts = { w?: number; d?: number; h?: number; wall: string; roof: string; trim?: string; door: string; shutter?: string; floors?: number; garage?: boolean; curtain?: string; inner?: string };
 export class House {
-  root = new THREE.Group(); curtains: THREE.Mesh[] = []; glass: THREE.Mesh[] = []; frames: THREE.Mesh[] = []; muntins: THREE.Mesh[][] = []; posts: THREE.Mesh[] = []; doorway?: THREE.Mesh; chimney!: THREE.Group; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
+  root = new THREE.Group(); curtains: THREE.Mesh[] = []; glass: THREE.Mesh[] = []; frames: THREE.Mesh[] = []; muntins: THREE.Mesh[][] = []; posts: THREE.Mesh[] = []; doorway?: THREE.Mesh; vest?: THREE.Group; doorBack?: THREE.Mesh; chimney!: THREE.Group; door!: THREE.Group; frontWin: THREE.Vector3[] = []; o: HouseOpts;
   constructor(p: THREE.Object3D, x: number, z: number, ry: number, o: HouseOpts, seed = 0) {
     this.o = o; const r = this.root; r.position.set(x, 0, z); r.rotation.y = ry; p.add(r);
     const w = o.w ?? 8.5, d = o.d ?? 7, fl = o.floors ?? 2, h = o.h ?? fl * 2.9, trim = M(o.trim ?? "#f3eee4", 0.55, {}, "trim");
     const wall = M(o.wall, 0.85, { map: rep(sidingTex(), w / 3, h / 3) }, `wall${w}${h}`);
     bx(r, w + 0.35, 0.45, d + 0.35, M("#9a958c", 0.9, { map: rep(paveTex(), 4, 1) }, "found"), 0, 0.22, 0);
-    bx(r, w, h, d, wall, 0, 0.45 + h / 2, 0);
+    const body = bx(r, w, h, d, wall, 0, 0.45 + h / 2, 0);
+    if (o.inner) { // maison du héros : façade avant séparée, percée d'une vraie ouverture de porte (on voit le facteur entrer)
+      (body as THREE.Mesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>).material = [wall, wall, wall, wall, new THREE.MeshBasicMaterial({ visible: false }), wall];
+      const fs = new THREE.Shape(); fs.moveTo(-w / 2, 0); fs.lineTo(-0.6, 0); fs.lineTo(-0.6, 2.3); fs.lineTo(0.6, 2.3); fs.lineTo(0.6, 0); fs.lineTo(w / 2, 0); fs.lineTo(w / 2, h); fs.lineTo(-w / 2, h); fs.closePath();
+      const fg = new THREE.ShapeGeometry(fs), pa = fg.attributes.position, uv = fg.attributes.uv; for (let i = 0; i < pa.count; i++) uv.setXY(i, (pa.getX(i) + w / 2) / w, pa.getY(i) / h);
+      add(r, fg, wall, 0, 0.45, d / 2); }
     for (const sx of [-1, 1]) bx(r, 0.18, h, 0.18, trim, sx * (w / 2), 0.45 + h / 2, d / 2);
     bx(r, w + 0.1, 0.16, d + 0.1, trim, 0, 0.45 + h, 0);
     // pignon + toit
@@ -158,7 +163,8 @@ export class House {
     const ch = grp(r, w * 0.22, base, -d * 0.2); this.chimney = ch; ch.userData.top = rh + 1.75; bx(ch, 0.8, rh + 1.6, 0.8, M("#ffffff", 0.9, { map: rep(brickTex(), 1, 3) }, "chim"), 0, (rh + 1.6) / 2, 0); bx(ch, 0.95, 0.15, 0.95, trim, 0, rh + 1.65, 0);
     // façade : porte + porche, fenêtres à volets
     const fz = d / 2 + 0.02, door = grp(r, 0, 0.45, fz); this.door = door; const dm = M(o.door, 0.35, { clearcoat: 0.8, clearcoatRoughness: 0.1 }, "door");
-    bx(r, 1.5, 2.55, 0.12, trim, 0, 0.45 + 1.27, fz);
+    if (o.inner) { for (const sx of [-1, 1]) bx(r, 0.15, 2.55, 0.12, trim, sx * 0.675, 0.45 + 1.27, fz); bx(r, 1.2, 0.245, 0.12, trim, 0, 0.45 + 2.3 + 0.1225, fz); }
+    else bx(r, 1.5, 2.55, 0.12, trim, 0, 0.45 + 1.27, fz);
     const leaf = grp(door, -0.6, 0, 0.06); bx(leaf, 1.2, 2.3, 0.08, dm, 0.6, 1.15, 0); for (const y of [0.6, 1.6]) bx(leaf, 0.85, 0.7, 0.04, M(o.door, 0.45, {}, "doorP"), 0.6, y, 0.05);
     add(leaf, new THREE.SphereGeometry(0.06, 10, 8), M("#d9b84a", 0.2, { metalness: 0.9 }, "knob"), 1.05, 1.1, 0.09, false); this.door.userData.leaf = leaf;
     for (let i = 0; i < 2; i++) bx(r, 2.2 - i * 0.3, 0.2, 0.5 + i * 0.0, M("#a8a298", 0.85, {}, "step"), 0, 0.1 + i * 0.2, fz + 0.75 - i * 0.35);
@@ -181,6 +187,16 @@ export class House {
       const pl = (x0: number, x1: number, y0: number, y1: number) => { const m = add(r, new THREE.PlaneGeometry(x1 - x0, y1 - y0), im, (x0 + x1) / 2, (y0 + y1) / 2, iz, false); m.castShadow = false; };
       this.doorway = add(r, new THREE.PlaneGeometry(1.2, 2.3), M("#2e2018", 0.95, {}, "doorwayF"), 0, 0.45 + 1.15, fz + 0.075, false); this.doorway.castShadow = false; this.doorway.visible = false;
       const back = add(r, new THREE.PlaneGeometry(2.4, 2.8), M("#3a2a20", 0.95, {}, "doorway"), 0, 0.45 + 1.4, fz - 1.4, false); back.castShadow = false;
+      this.doorBack = back;
+      // vestibule derrière la porte (visible seulement quand le facteur entre) : sol en bois, murs crème, cadre, patère
+      const vg = grp(r, 0, 0.45, fz); vg.visible = false; this.vest = vg; const vw = M("#e6d3b0", 0.9, { emissive: "#6a4a2a", emissiveIntensity: 0.25 }, "vestW"), vf = M("#8a5a3a", 0.6, { emissive: "#3a2210", emissiveIntensity: 0.25 }, "vestF");
+      const vp = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = add(vg, g, m, x, y, z, false); o.castShadow = false; return o; };
+      vp(new THREE.PlaneGeometry(1.5, 2.6).rotateX(-Math.PI / 2), vf, 0, 0.012, -1.3);
+      for (const sx of [-1, 1]) vp(new THREE.PlaneGeometry(2.6, 2.45).rotateY(-sx * Math.PI / 2), vw, sx * 0.75, 1.22, -1.3);
+      vp(new THREE.PlaneGeometry(1.5, 2.45), vw, 0, 1.22, -2.6); vp(new THREE.PlaneGeometry(1.5, 2.6).rotateX(Math.PI / 2), vw, 0, 2.44, -1.3);
+      vp(new THREE.PlaneGeometry(0.62, 0.48), M("#8a6a3a", 0.5, {}, "vestFr"), 0.05, 1.55, -2.59); vp(new THREE.PlaneGeometry(0.5, 0.36), M("#7aa0c0", 0.7, { emissive: "#3a5a7a", emissiveIntensity: 0.3 }, "vestPic"), 0.05, 1.55, -2.585);
+      vp(new THREE.PlaneGeometry(1.0, 0.6).rotateX(-Math.PI / 2), M("#a83a3a", 0.9, {}, "vestRug"), 0, 0.02, -1.1);
+      const lampM = M("#fff2d0", 0.3, { emissive: "#ffd890", emissiveIntensity: 2.5 }, "vestLamp"); vp(new THREE.SphereGeometry(0.12, 14, 10), lampM, 0, 2.3, -1.5);
       pl(-w / 2, wx - ww / 2, 0.45, H2); pl(wx + ww / 2, -0.75, 0.45, H2); pl(0.75, w / 2, 0.45, H2); pl(-0.75, 0.75, 0.45 + 2.4, H2); /* ouverture de la porte */ pl(wx - ww / 2, wx + ww / 2, 0.45, wy - wh / 2); pl(wx - ww / 2, wx + ww / 2, wy + wh / 2, H2); }
     if (o.garage) { const gg = grp(r, w / 2 + 2.1, 0, 0.3); bx(gg, 4, 3, d - 0.6, wall, 0, 1.5, 0); bx(gg, 4.3, 0.25, d - 0.2, M(o.roof, 0.8, {}, "groof"), 0, 3.1, 0);
       const gd = bx(gg, 3.0, 2.3, 0.08, M("#ffffff", 0.6, { map: ctex("fgdoor", 128, 128, (q) => { q.fillStyle = "#f0ece4"; q.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 21) { q.fillStyle = "rgba(0,0,0,0.16)"; q.fillRect(0, y, 128, 3); } }) }, "gdoor"), 0, 1.15, (d - 0.6) / 2 + 0.04);
