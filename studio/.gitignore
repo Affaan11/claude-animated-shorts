@@ -1,0 +1,5 @@
+node_modules/
+out/
+# copies générées depuis ../assets/kenney (voir docs)
+public/*
+!public/fonts/
