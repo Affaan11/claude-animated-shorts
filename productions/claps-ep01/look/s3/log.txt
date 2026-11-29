@@ -1,0 +1,12 @@
+bundle 2.6s
+still 212 18.7s
+still 854 54.0s
+still 1121 19.1s
+still 1283 18.1s
+still 1400 19.7s
+still 1442 20.1s
+still 1493 20.5s
+still 1556 20.4s
+still 1624 17.9s
+still 1681 33.1s
+still 1731 34.1s

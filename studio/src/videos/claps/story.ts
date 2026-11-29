@@ -102,16 +102,19 @@ export const buildWorld = (root: THREE.Group): World => {
 };
 
 const gy = (x: number, z: number) => groundH(x, z) + 0.21;
-const put = (w: World, k: string, x: number, z: number, yaw: number, t: number, p: Pose = {}, y?: number) => { const a = w.actors[k]; a.root.visible = true; a.root.rotation.set(0, 0, 0); a.root.position.set(x, y ?? gy(x, z), z); a.pose(t, { yaw, ...p }); return a; };
-const walkTo = (w: World, k: string, x0: number, z0: number, x1: number, z1: number, u: number, t: number, p: Pose = {}, sp = 1.3, y?: number) => put(w, k, x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, Math.atan2(x1 - x0, z1 - z0), t, { walk: sp, ...p }, y);
+/** tête du héros dans le plan courant (les caméras rapprochées se calent dessus) */
+let HD = new THREE.Vector3();
+const HC = (x: number, y: number, z: number) => HD.clone().add(V(x, y, z));
 const head = (a: Actor) => { a.root.updateMatrixWorld(true); return a.neck.localToWorld(V(0, 0.75, 0)); };
+const put = (w: World, k: string, x: number, z: number, yaw: number, t: number, p: Pose = {}, y?: number) => { const a = w.actors[k]; a.root.visible = true; a.root.rotation.set(0, 0, 0); a.root.position.set(x, y ?? gy(x, z), z); a.pose(t, { yaw, ...p }); if (k.startsWith("hero")) HD = head(a); return a; };
+const walkTo = (w: World, k: string, x0: number, z0: number, x1: number, z1: number, u: number, t: number, p: Pose = {}, sp = 1.3, y?: number) => put(w, k, x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, Math.atan2(x1 - x0, z1 - z0), t, { walk: sp, ...p }, y);
 /** torche : allume le faisceau depuis la lampe tenue par le héros */
 const torchOn = (w: World, a: Actor, k = 1) => { const tg = a.torch!; tg.visible = true; a.root.updateMatrixWorld(true); const tip = tg.localToWorld(V(0, 0, 1.55)), fw = tg.localToWorld(V(0, 0, 4)).sub(tip).normalize();
   w.beam.position.copy(tip); w.beam.target.position.copy(tip).addScaledVector(fw, 5); w.beam.intensity = 40 * k; w.cone.visible = k > 0.01; w.cone.position.copy(tip); w.cone.lookAt(tip.clone().add(fw)); (w.cone.material as THREE.MeshBasicMaterial).opacity = k; };
 /** garçon allongé (rot 0) → redressé (rot 1) dans son lit ; pivot aux hanches */
 const inBed = (w: World, t: number, rise: number, p: Pose = {}) => { const a = w.actors.heroPJ, b = w.bed.bed; a.root.visible = true; a.pose(t, { noBlink: true, ...p });
   const th = -Math.PI / 2 + rise * 1.15, hH = 0.4, hip = V(b.x, BR.y + 0.76, b.z + 0.57 - hH); a.root.rotation.set(th, 0, 0);
-  a.root.position.set(hip.x, hip.y - hH * Math.cos(th), hip.z - hH * Math.sin(th)); return a; };
+  a.root.position.set(hip.x, hip.y - hH * Math.cos(th), hip.z - hH * Math.sin(th)); HD = head(a); return a; };
 const HB = () => V(BR.x - 2.3 + 0.75, BR.y + 0.9, BR.z - 2.2 + 1.15 - 0.55);
 const BH = () => V(BR.x - 2.3 + 0.75, BR.y, BR.z - 2.2 + 1.15);   // pied de la tête du lit (repère caméra)
 const SWD = () => SW.clone().add(V(-4.43, 2.8, 0.1));                   // porte des parents (seuil)
@@ -132,7 +135,7 @@ const SHOTS: Shot[] = [
       if (w.cam) w.burst.set(HB().add(V(0, 0.15, 0)), w.cam, pulse(t, [c], 0.25), t, 0.32); return HB(); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1 }) },
   // 4 — CLAP, CLAP. Comment c'est possible ? : il se redresse dans son lit
-  { w: "clap clap comment", place: "room", cam: (w, u) => G(HB().add(V(1.3, 0.55, 1.5)), HB().add(V(1.05, 0.7, 1.2)), HB().add(V(0, 0.05, 0.2)), HB().add(V(0, 0.35, 0.45)), 42, u, 38),
+  { w: "clap clap comment", place: "room", cam: (w, u) => G(HC(1.3, 0.3, 1.4), HC(1.0, 0.35, 1.1), HC(0, -0.15, 0), HC(0, -0.15, 0), 42, u, 38),
     st: (w, u, t) => { const k = sm((u - 0.15) / 0.45); inBed(w, t, k, { expr: ex(u, [[0, "shock"], [0.45, "scared"], [0.75, "suspicious"]]), headYaw: Math.sin(t * 2.4) * 0.35 * k }); w.bed.setLamp(1);
       if (w.cam) w.burst.set(HB().add(V(0, 0.15 + k * 0.35, 0.4 * k)), w.cam, pulse(t, CLAPS, 0.2), t, 0.32); return HB().add(V(0, k * 0.35, 0.4 * k)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1, speed: pulse(t, CLAPS, 0.08) * 0.4 }) },
@@ -189,7 +192,7 @@ const SHOTS: Shot[] = [
   { w: "Silence", place: "night", focus: [V(12, 0, 5), 12], cam: (w, u) => G(V(9.6, 0.8, 1.8), V(10.2, 1.2, 2.6), V(10.9, 1.1, 4.6), V(12, 3.2, 5.8), 48, u, 44),
     st: (w, u, t) => { const k = sm((u - 0.3) / 0.4); const a = put(w, "heroPJ", 10.8, 4.6, 0.75, t, { expr: ex(u, [[0, "suspicious"], [0.7, "neutral"]]), armR: -1.4 - k * 1.0, headPitch: -0.45 * k }); torchOn(w, a); return V(11, 1.1 + 2 * k, 5); } },
   // 17 — Et là, je l'ai entendu. CLAP ! : gros plan, il écarquille les yeux, traits de surprise
-  { w: "Et la je", place: "night", focus: [V(11, 0, 5), 8], cam: (w, u) => G(V(9.6, 1.45, 3.1), V(9.9, 1.42, 3.5), V(10.8, 1.38, 4.6), V(10.8, 1.38, 4.6), 38, u, 32),
+  { w: "Et la je", place: "night", focus: [V(11, 0, 5), 8], cam: (w, u) => G(HC(1.2, 0.05, 1.5), HC(0.95, 0.05, 1.2), HC(0, -0.1, 0), HC(0, -0.08, 0), 38, u, 34),
     st: (w, u, t) => { const c = TW("clap", 3), a = put(w, "heroPJ", 10.8, 4.6, 0.75 + (t > c ? -0.4 : 0), t, { expr: et(t, [[0, "neutral"], [c - 0.06, "shock"]]), armR: -1.2, headYaw: t > c ? -0.3 : 0 }); torchOn(w, a, 0.6);
       if (w.cam) w.burst.set(head(a), w.cam, sm((t - c) / 0.15), t, 0.36); return head(a).add(V(0, -0.15, 0)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.3, speed: pulse(t, CLAPS, 0.1) * 0.7 }) },
@@ -214,7 +217,7 @@ const SHOTS: Shot[] = [
   { w: "Ca venait d'en haut", place: "room", cam: (w, u) => G(SW.clone().add(V(-2.2, 4.9, -0.4)), SW.clone().add(V(-1.8, 4.6, -0.5)), SW.clone().add(V(3.4, 0.6, -0.3)), SW.clone().add(V(3.4, 0.8, -0.4)), 46, u, 40),
     st: (w, u, t) => { const a = put(w, "heroPJ", SW.x + 3.5, SW.z - 0.3, -1.6, t, { expr: "scared", headPitch: -0.45, armR: -1.9 }, SW.y); torchOn(w, a, 0.5); return SW.clone().add(V(3.5, 0.9, -0.3)); } },
   // 23 — J'ai pris l'escalier pour prévenir mes parents : il monte, caméra qui le suit de côté
-  { w: "J'ai pris l'escalier", place: "room", cam: (w, u) => { const p = w.sw.stepAt(cl(u * 0.9)); return G(p.clone().add(V(1.0, 1.1, 2.5)), p.clone().add(V(0.4, 1.1, 2.4)), p.clone().add(V(0, 1.15, 0)), p.clone().add(V(-0.2, 1.25, 0)), 46, 0.5); },
+  { w: "J'ai pris l'escalier", place: "room", cam: (w, u) => G(HC(-1.0, 0.3, 2.0), HC(-1.4, 0.3, 1.9), HC(0, -0.3, 0), HC(0, -0.3, 0), 46, u),
     st: (w, u, t) => { const p = w.sw.stepAt(cl(u * 0.95)); const a = put(w, "heroPJ", p.x, p.z, -Math.PI / 2, t, { walk: 1.1, expr: ex(u, [[0, "worried"], [0.6, "focus"]]), armR: -1.0 }, p.y); torchOn(w, a, 0.5); return p.clone().add(V(0, 1, 0)); } },
   // 24 — mais plus je m'approchais… plus c'était fort : il avance sur le palier vers la porte (en pied)
   { w: "mais plus je", place: "room", cam: (w, u) => G(SWD().add(V(3.6, 1.2, 1.1)), SWD().add(V(3.0, 1.15, 1.0)), SWD().add(V(0, 1.0, 0)), SWD().add(V(0, 1.0, 0)), 46, u, 42),
@@ -224,36 +227,36 @@ const SHOTS: Shot[] = [
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.9, SWD().z + 0.05, -Math.PI / 2, t, { expr: "shock", armR: -0.7, cover: pulse(t, CLAPS, 0.1) * 0.3 }, SWD().y); torchOn(w, a, 0.3); if (w.cam) w.burst.set(head(a), w.cam, pulse(t, CLAPS, 0.2), t, 0.34); w.sw.leak.emissiveIntensity = 2.5 + pulse(t, CLAPS, 0.08) * 4; return SWD().add(V(0.9, 1, 0)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.0 }) },
   // 26 — Ça venait de la chambre de papa et maman : il lève la main vers la pancarte « PAPA ❤ MAMAN »
-  { w: "Ca venait de la chambre", place: "room", cam: (w, u) => G(SWD().add(V(2.5, 1.6, 1.15)), SWD().add(V(2.2, 1.6, 0.95)), SWD().add(V(0.35, 1.4, 0)), SWD().add(V(0.3, 1.45, 0)), 44, u, 40),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z - 0.1, -Math.PI / 2 + 0.2, t, { expr: ex(u, [[0, "worried"], [0.55, "suspicious"]]), point: sm((u - 0.2) / 0.3) * 1.2 - 0.4, headPitch: -0.1 }, SWD().y); a.torch!.visible = false; w.cone.visible = false; w.beam.intensity = 0; return SWD().add(V(0.3, 1.5, 0)); } },
+  { w: "Ca venait de la chambre", place: "room", cam: (w, u) => G(HC(0.95, 0.3, 0.6), HC(0.8, 0.25, 0.5), SWD().add(V(0.05, 1.55, 0.1)), SWD().add(V(0.05, 1.6, 0.1)), 44, u, 40),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.3, SWD().z - 0.1, -Math.PI / 2 + 0.2, t, { expr: ex(u, [[0, "worried"], [0.55, "suspicious"]]), point: sm((u - 0.2) / 0.3) * 1.2 - 0.4, headPitch: -0.1 }, SWD().y); a.torch!.visible = false; w.cone.visible = false; w.beam.intensity = 0; return SWD().add(V(0.3, 1.5, 0)); } },
   // 27 — J'ai collé mon oreille contre la porte. CLAP, CLAP : profil, oreille contre la porte ; sur les CLAP, yeux écarquillés + tremblement
   { w: "J'ai colle mon oreille", place: "room", cam: (w, u) => G(SWD().add(V(0.9, 1.3, 1.45)), SWD().add(V(0.8, 1.25, 1.35)), SWD().add(V(0.35, 1.15, 0)), SWD().add(V(0.35, 1.15, 0)), 46, u, 42),
     st: (w, u, t) => { const k = sm(u / 0.35), c = TW("clap", 10); const a = put(w, "heroPJ", SWD().x + 0.42 - k * 0.0, SWD().z + 0.05, -Math.PI / 2 + Math.PI / 2 * k * 0.9, t, { expr: et(t, [[0, "focus"], [c - 0.05, "shock"]]), lean: k * 0.15, headYaw: 0, armL: -1.3 * k }, SWD().y);
       if (w.cam) w.burst.set(head(a), w.cam, sm((t - c) / 0.12), t, 0.34); return head(a); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1 }) },
   // 28 — J'ai frappé : il frappe à la porte (3/4)
-  { w: "J'ai frappe", place: "room", cam: (w, u) => G(SWD().add(V(2.6, 1.5, -1.25)), SWD().add(V(2.35, 1.45, -1.05)), SWD().add(V(0.5, 1.15, 0)), SWD().add(V(0.5, 1.15, 0)), 42, u, 38),
+  { w: "J'ai frappe", place: "room", cam: (w, u) => G(HC(1.35, 0.35, -1.2), HC(1.2, 0.3, -1.05), SWD().add(V(0.1, 1.25, 0.1)), SWD().add(V(0.1, 1.25, 0.1)), 46, u, 42),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2, t, { expr: "focus", knock: true }, SWD().y); return head(a); } },
   // 29 — Et ça s'est arrêté. Silence. : plus près du visage
-  { w: "Et ca s'est arrete", place: "room", cam: (w, u) => G(SWD().add(V(2.5, 1.42, 0.95)), SWD().add(V(2.2, 1.4, 0.75)), SWD().add(V(0.7, 1.25, 0)), SWD().add(V(0.7, 1.27, 0)), 36, u, 32),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2 + 0.25, t, { expr: ex(u, [[0, "neutral"], [0.45, "worried"]]), headYaw: Math.sin(t * 1.5) * 0.15, headPitch: 0.05 }, SWD().y); w.sw.leak.emissiveIntensity = 1.2; return head(a); } },
+  { w: "Et ca s'est arrete", place: "room", cam: (w, u) => G(HC(-1.25, 0.05, 0.75), HC(-1.1, 0.05, 0.6), HC(0, -0.1, 0), HC(0, -0.1, 0), 40, u, 36),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.5, SWD().z, -Math.PI / 2 + 0.25, t, { expr: ex(u, [[0, "neutral"], [0.45, "worried"]]), headYaw: Math.sin(t * 1.5) * 0.15, headPitch: 0.05 }, SWD().y); w.sw.leak.emissiveIntensity = 1.2; return head(a); } },
   // 30 — Puis ça a recommencé. Plus vite ! : yeux encore plus écarquillés + tremblement rapide
-  { w: "Puis ca a recommence", place: "room", cam: (w, u) => G(SWD().add(V(2.3, 1.38, -0.85)), SWD().add(V(1.95, 1.36, -0.65)), SWD().add(V(0.7, 1.27, 0)), SWD().add(V(0.7, 1.27, 0)), 34, u, 28),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2 - 0.25, t, { expr: ex(u, [[0, "scared"], [0.5, "shock"]]) }, SWD().y); w.sw.leak.emissiveIntensity = 2.5 + Math.max(0, Math.sin(t * 22)) * 3;
+  { w: "Puis ca a recommence", place: "room", cam: (w, u) => G(HC(-1.2, 0, -0.8), HC(-1.0, 0, -0.6), HC(0, -0.1, 0), HC(0, -0.1, 0), 38, u, 32),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.5, SWD().z, -Math.PI / 2 - 0.25, t, { expr: ex(u, [[0, "scared"], [0.5, "shock"]]) }, SWD().y); w.sw.leak.emissiveIntensity = 2.5 + Math.max(0, Math.sin(t * 22)) * 3;
       if (w.cam) w.burst.set(head(a), w.cam, sm((u - 0.5) / 0.1), t, 0.34); return head(a); },
     fx: (u, t) => ({ shake: u > 0.3 ? 0.35 + 0.45 * Math.max(0, Math.sin(t * 22)) : 0, speed: u > 0.5 ? 0.35 : 0 }) },
   // 31 — « Maman ! Papa ! Vous avez entendu les claps ? » : il parle à la porte (3/4)
-  { w: "Maman Papa", place: "room", cam: (w, u) => G(SWD().add(V(2.75, 1.5, 1.2)), SWD().add(V(2.45, 1.45, 1.0)), SWD().add(V(0.55, 1.15, 0)), SWD().add(V(0.55, 1.15, 0)), 42, u, 38),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2, t, { expr: "worried", talk: true, headPitch: -0.05 }, SWD().y); return head(a); } },
+  { w: "Maman Papa", place: "room", cam: (w, u) => G(HC(-1.3, 0.05, 1.0), HC(-1.15, 0.05, 0.85), HC(0, -0.3, 0), HC(0, -0.3, 0), 44, u, 40),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.5, SWD().z, -Math.PI / 2, t, { expr: "worried", talk: true, headPitch: -0.05 }, SWD().y); return head(a); } },
   // 32 — Ma mère a dit : « Non, mon chéri. : autre angle (contre-plongée de profil)
-  { w: "Ma mere a dit", place: "room", cam: (w, u) => G(SWD().add(V(2.1, 0.5, -1.25)), SWD().add(V(1.95, 0.6, -1.05)), SWD().add(V(0.7, 1.3, 0)), SWD().add(V(0.7, 1.3, 0)), 46, u, 42),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2, t, { expr: ex(u, [[0, "neutral"], [0.5, "suspicious"]]), headYaw: 0.1 }, SWD().y); return head(a); } },
+  { w: "Ma mere a dit", place: "room", cam: (w, u) => G(HC(-1.2, -0.95, -0.9), HC(-1.1, -0.9, -0.8), HC(0, 0, 0), HC(0, 0, 0), 46, u, 42),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.5, SWD().z, -Math.PI / 2, t, { expr: ex(u, [[0, "neutral"], [0.5, "suspicious"]]), headYaw: 0.1 }, SWD().y); return head(a); } },
   // 33 — Ça doit être le lave-vaisselle. N'entre pas. : plus proche, buste
-  { w: "Ca doit etre", place: "room", cam: (w, u) => G(SWD().add(V(2.6, 1.4, 0.35)), SWD().add(V(2.3, 1.38, 0.25)), SWD().add(V(0.75, 1.25, 0)), SWD().add(V(0.75, 1.25, 0)), 34, u, 30),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2 + 0.6, t, { expr: ex(u, [[0, "suspicious"], [0.6, "susL"]]), headYaw: -0.4 }, SWD().y); return head(a); } },
+  { w: "Ca doit etre", place: "room", cam: (w, u) => G(HC(-1.2, 0, 0.3), HC(-1.05, 0, 0.25), HC(0, -0.1, 0), HC(0, -0.1, 0), 36, u, 32),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.5, SWD().z, -Math.PI / 2 + 0.15, t, { expr: ex(u, [[0, "suspicious"], [0.6, "susL"]]), headYaw: -0.4 }, SWD().y); return head(a); } },
   // 34 — On n'a pas de lave-vaisselle : filtre « ancien », papa et maman font la vaisselle à la main
-  { w: "On n'a pas de", place: "kitchen", cam: (w, u) => G(KI.clone().add(V(-2.1, 1.7, 1.7)), KI.clone().add(V(-1.7, 1.65, 1.4)), KI.clone().add(V(0.05, 1.2, -1.3)), KI.clone().add(V(0.05, 1.2, -1.3)), 46, u, 42),
-    st: (w, u, t) => { put(w, "papa", KI.x + 0.45, KI.z - 1.15, 2.85, t, { expr: "smile", reach: 0.6 + 0.08 * Math.sin(t * 6), headYaw: -0.4 }, KI.y); put(w, "maman", KI.x - 0.35, KI.z - 1.15, 3.4, t, { expr: "happy", reach: 0.55 + 0.08 * Math.sin(t * 6 + 1), headYaw: 0.4 }, KI.y);
+  { w: "On n'a pas de", place: "kitchen", cam: (w, u) => G(KI.clone().add(V(1.4, 2.0, 4.8)), KI.clone().add(V(0.9, 1.95, 4.3)), KI.clone().add(V(0, 1.55, -1.2)), KI.clone().add(V(0, 1.55, -1.2)), 42, u, 38),
+    st: (w, u, t) => { put(w, "papa", KI.x + 0.45, KI.z - 1.15, Math.PI + 0.55, t, { expr: "smile", reach: 0.6 + 0.08 * Math.sin(t * 6), headYaw: 0.5 }, KI.y); put(w, "maman", KI.x - 0.35, KI.z - 1.15, Math.PI - 0.55, t, { expr: "happy", reach: 0.55 + 0.08 * Math.sin(t * 6 + 1), headYaw: -0.5 }, KI.y);
       w.fx.sparkle(KI.clone().add(V(0.05, 1.05, -1.6)), (t % 1.2), 0.25, 5, 0.08); return KI.clone().add(V(0.05, 1.2, -1.15)); }, fx: () => ({ sepia: true }) },
   // 35 — J'avais peur, mais il fallait que je sache : de face, buste ; peur → détermination
   { w: "J'avais peur", place: "room", cam: (w, u) => G(SWD().add(V(0.2, 1.35, 0.45)), SWD().add(V(0.2, 1.33, 0.35)), SWD().add(V(1.6, 1.2, 0)), SWD().add(V(1.6, 1.22, 0)), 48, u, 44),
