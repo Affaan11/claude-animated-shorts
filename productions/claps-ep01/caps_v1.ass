@@ -9,8 +9,8 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,MonstreCaps,230,&H0000E9FF,&H0000E9FF,&H000A0A0A,&H60000000,0,0,0,0,100,100,2,0,1,12,7,5,100,100,0,1
 Style: Clap,MonstreCaps,330,&H00FFFFFF,&H00FFFFFF,&H002A22D8,&H60000000,0,0,0,0,100,100,4,0,1,20,9,5,100,100,0,1
-Style: Boy,MonstreCaps,150,&H00FFFFFF,&H00FFFFFF,&H00E8782A,&H60000000,0,0,0,0,100,100,2,0,1,14,7,5,160,160,0,1
-Style: Mom,MonstreCaps,150,&H00FFFFFF,&H00FFFFFF,&H00B060FF,&H60000000,0,0,0,0,100,100,2,0,1,14,7,5,160,160,0,1
+Style: Boy,MonstreCaps,215,&H00FFFFFF,&H00FFFFFF,&H00E8782A,&H60000000,0,0,0,0,100,100,2,0,1,16,8,5,140,140,0,1
+Style: Mom,MonstreCaps,215,&H00FFFFFF,&H00FFFFFF,&H00B060FF,&H60000000,0,0,0,0,100,100,2,0,1,16,8,5,140,140,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
