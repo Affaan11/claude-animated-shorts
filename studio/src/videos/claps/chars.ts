@@ -11,7 +11,7 @@ export type Expr = "smile" | "happy" | "neutral" | "sad" | "worried" | "angry" |
 export type Spec = {
   name: string; skin: string; top: string; topDark: string; sleeve: string; pants: string; shoes: string;
   style: "hoodie" | "suit" | "plaid" | "tee" | "cardigan" | "dress" | "jacket" | "uniform" | "shirt"; radio?: boolean;
-  inner?: string; hair: "messy" | "joel" | "short" | "long" | "bun" | "bald" | "cap" | "slick" | "curly" | "wavy" | "redcurl" | "mailcap" | "baby" | "buzz" | "blond"; hairCol: string; capCol?: string;
+  inner?: string; hair: "messy" | "joel" | "short" | "long" | "bun" | "bald" | "cap" | "slick" | "curly" | "wavy" | "redcurl" | "blocky" | "mailcap" | "baby" | "buzz" | "blond"; hairCol: string; capCol?: string;
   beard?: string; mustache?: string; chain?: string; glasses?: boolean; backpack?: string; kid?: boolean; star?: string;
   helmet?: string; stripes?: string; headset?: boolean; scarf?: string; stubble?: string; grumpy?: boolean; belly?: number;
   eye?: string; bigBeard?: string; tinyMustache?: boolean; freckles?: boolean; noNose?: boolean; browCol?: string; tall?: number; baby?: boolean; number?: string; kind?: boolean; pj?: boolean; hat?: string;
@@ -32,7 +32,7 @@ export const CAST0: Record<string, Spec> = {
 /** distribution du « Facteur » (Dans cette ville) : le fils roux, son sosie le facteur, le père chauve barbu, la mère, les familles-copies */
 const HERO = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#c4562c", mustache: "#a8441c", tinyMustache: true, freckles: true, eye: "#4f7d3c" };
 /** distribution des « Claps » : garçon roux sans moustache (tenue de jour / pyjama étoilé), parents, homme au chapeau, petite fille, figurants */
-const KID = { skin: "#f4c9a6", hair: "redcurl" as const, hairCol: "#b0602e", freckles: true, eye: "#4f7d3c", kid: true };
+const KID = { skin: "#f4c9a6", hair: "blocky" as const, hairCol: "#c4682e", freckles: true, eye: "#4f7d3c", kid: true };
 export const CLA: Record<string, Spec> = {
   hero: { name: "chero", ...KID, top: "#2f8a7a", topDark: "#226a5e", sleeve: "#2f8a7a", pants: "#3a4462", shoes: "#efe9df", style: "hoodie" },
   heroPJ: { name: "cheroPJ", ...KID, top: "#1c2552", topDark: "#141b3e", sleeve: "#1c2552", pants: "#1c2552", shoes: "#1c2552", style: "tee", pj: true },
@@ -357,6 +357,24 @@ export class Actor {
           const vis = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 20, 1, false, -Math.PI / 2, Math.PI), dk, 0, 1.15, 0.62); vis.scale.set(1.05, 1, 0.75); vis.rotation.x = 0.12; h.add(vis);
           b(0.26, 0.2, 0.05, 0, 1.38, 0.73, 0.04, 0, 0, mat("#d9b84a", { metalness: 0.9, roughness: 0.25 }, "badge")); }
       } }
+    if (s.hair === "blocky") { // Les Claps : coupe géométrique propre (référence utilisateur du 2026-11-29) — frange en blocs arrondis, pointes triangulaires sur le dessus
+      const base = new THREE.Color(s.hairCol), tone = (k: number, l: number) => base.clone().offsetHSL(0, k, l).getStyle();
+      const bm = [mat(tone(-0.04, -0.035), { map: null, bumpMap: null, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.15, clearcoatRoughness: 0.5 }, "blkA"),
+        mat(tone(0, 0.01), { map: null, bumpMap: null, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.15, clearcoatRoughness: 0.5 }, "blkB")];
+      const sm = new THREE.MeshPhysicalMaterial({ color: tone(0.02, 0.03), roughness: 0.48, flatShading: true, sheen: 0.3, sheenColor: new THREE.Color(tone(0, 0.22)), clearcoat: 0.15, clearcoatRoughness: 0.5 });
+      b(1.4, 0.3, 1.36, 0, 1.33, -0.02, 0.12, 0, 0, bm[0]); b(1.4, 0.74, 0.22, 0, 0.98, -0.6, 0.08, 0, 0, bm[0]); // calotte + nuque
+      // frange : 5 blocs arrondis, juste au-dessus des sourcils
+      for (let i = 0; i < 5; i++) { const x = -0.54 + i * 0.27; b(0.27, 0.3 + hash(i, 41) * 0.03, 0.26, x, 1.2 + hash(i, 42) * 0.015, 0.6 - Math.abs(x) * 0.03, 0.075, 0, (hash(i, 43) - 0.5) * 0.05, bm[i % 2]); }
+      // côtés : blocs qui descendent aux tempes, le dernier plus long devant l'oreille
+      for (const sx of [-1, 1]) for (let j = 0; j < 4; j++) { const z = 0.44 - j * 0.34, hh = j === 0 ? 0.48 : 0.36;
+        b(0.24, hh, 0.32, sx * 0.7, 1.2 - (hh - 0.32) / 2 + (j === 0 ? 0 : 0.02), z, 0.075, 0, sx * 0.04, bm[(j + (sx > 0 ? 1 : 0)) % 2]); }
+      // arrière : rangée de blocs
+      for (let i = 0; i < 5; i++) b(0.28, 0.34, 0.24, -0.56 + i * 0.28, 1.2, -0.66, 0.075, 0, 0, bm[(i + 1) % 2]);
+      // pointes : pyramides facettées, plus hautes vers l'arrière, légèrement couchées vers l'arrière/les côtés
+      const spike = (x: number, z: number, r: number, hgt: number, rx: number, rz: number, ry = 0) => { const g = new THREE.ConeGeometry(r, hgt, 4).translate(0, hgt / 2, 0); const o = new THREE.Mesh(g, sm); o.position.set(x, 1.4, z); o.rotation.set(rx, ry, rz); o.castShadow = true; h.add(o); return o; };
+      spike(-0.42, 0.34, 0.2, 0.34, 0.35, 0.45, 0.3); spike(-0.12, 0.38, 0.19, 0.3, 0.42, 0.1, 0.8); spike(0.2, 0.36, 0.2, 0.36, 0.38, -0.2, 0.2); spike(0.46, 0.3, 0.18, 0.3, 0.3, -0.55, 0.6);
+      spike(-0.34, -0.02, 0.24, 0.5, -0.15, 0.4, 0.5); spike(0.02, 0.04, 0.26, 0.6, -0.1, -0.05, 0.1); spike(0.36, -0.04, 0.24, 0.52, -0.2, -0.45, 0.9);
+      spike(-0.2, -0.38, 0.24, 0.48, -0.5, 0.25, 0.4); spike(0.18, -0.4, 0.25, 0.5, -0.55, -0.2, 0.7); spike(-0.52, -0.3, 0.2, 0.34, -0.3, 0.8, 0.2); spike(0.54, -0.3, 0.2, 0.34, -0.3, -0.8, 0.5); }
     if (s.hair === "buzz") { b(1.36, 0.16, 1.32, 0, 1.3, -0.01, 0.08); b(1.36, 0.6, 0.12, 0, 1.0, -0.62, 0.05); b(0.06, 0.4, 1.0, -0.66, 1.08, -0.08, 0.03); b(0.06, 0.4, 1.0, 0.66, 1.08, -0.08, 0.03); }
     if (s.hair === "blond") { b(1.4, 0.34, 1.36, 0, 1.36, -0.01); b(1.4, 0.6, 0.25, 0, 1.0, -0.6); b(0.12, 0.5, 1.2, -0.68, 1.05, -0.05); b(0.12, 0.5, 1.2, 0.68, 1.05, -0.05);
       b(1.0, 0.34, 0.5, 0.15, 1.56, 0.36, 0.15, 0.35, 0.08); b(0.5, 0.25, 0.4, -0.38, 1.5, 0.4, 0.12, 0.3, -0.1); }
