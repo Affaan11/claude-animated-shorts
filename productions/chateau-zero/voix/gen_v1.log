@@ -1,0 +1,68 @@
+généré p0_0.wav
+généré p0_1.wav
+généré p0_2.wav
+généré p0_3.wav
+généré p0_4.wav
+généré p0_5.wav
+généré p1_0.wav
+généré p1_1.wav
+généré p1_2.wav
+généré p1_3.wav
+généré p1_4.wav
+généré p1_5.wav
+généré p2_0.wav
+généré p2_1.wav
+généré p2_2.wav
+généré p2_3.wav
+généré p2_4.wav
+généré p2_5.wav
+généré p3_0.wav
+généré p3_1.wav
+généré p3_2.wav
+généré p3_3.wav
+généré p3_4.wav
+généré p3_5.wav
+généré p4_0.wav
+généré p4_1.wav
+généré p4_2.wav
+généré p4_3.wav
+généré p4_4.wav
+généré p4_5.wav
+généré p5_0.wav
+généré p5_1.wav
+généré p5_2.wav
+généré p5_3.wav
+généré p5_4.wav
+généré p5_5.wav
+généré p6_0.wav
+généré p6_1.wav
+généré p6_2.wav
+généré p6_3.wav
+généré p6_4.wav
+généré p6_5.wav
+généré p7_0.wav
+généré p7_1.wav
+généré p7_2.wav
+généré p7_3.wav
+généré p7_4.wav
+généré p7_5.wav
+généré p8_0.wav
+généré p8_1.wav
+généré p8_2.wav
+généré p8_3.wav
+généré p8_4.wav
+généré p8_5.wav
+passage p0 [(0, 'p0_0.wav', -7.33), (1, 'p0_5.wav', -5.58), (2, 'p0_2.wav', -4.68)]
+passage p1 [(3, 'p1_2.wav', -5.75), (4, 'p1_0.wav', -4.66), (5, 'p1_0.wav', -2.04)]
+  phrase 7 repli : [('p2_0.wav', 0.841, 0.313, 0.24), ('p2_1.wav', 0.836, 0.324, 0.24), ('p2_2.wav', 0.806, 0.139, 0.24), ('p2_3.wav', 0.84, 0.293, 0.24), ('p2_4.wav', 0.838, 0.301, 0.22), ('p2_5.wav', 0.836, 0.276, 0.26)]
+passage p2 [(6, 'p2_0.wav', -6.16), (7, 'p2_0.wav', -3.86), (8, 'p2_4.wav', -4.28)]
+  phrase 9 repli : [('p3_1.wav', 0.737, 0.044, 0.3), ('p3_2.wav', 0.701, 0.014, 0.32), ('p3_3.wav', 0.709, 0.043, 0.32), ('p3_4.wav', 0.735, 0.047, 0.32), ('p3_5.wav', 0.722, 0.027, 0.32)]
+  phrase 10 repli : [('p3_1.wav', 0.833, 0.338, 0.4), ('p3_2.wav', 0.777, 0.014, 0.4), ('p3_3.wav', 0.838, 0.359, 0.38), ('p3_4.wav', 0.802, 0.133, 0.42), ('p3_5.wav', 0.737, 0.012, 0.4)]
+  phrase 11 repli : [('p3_1.wav', 0.756, 0.08, 0.34), ('p3_2.wav', 0.734, 0.053, 0.32), ('p3_3.wav', 0.755, 0.094, 0.34), ('p3_4.wav', 0.776, 0.172, 0.34), ('p3_5.wav', 0.721, 0.043, 0.32)]
+passage p3 [(9, 'p3_4.wav', -12.47), (10, 'p3_1.wav', -0.22), (11, 'p3_4.wav', -1.56)]
+passage p4 [(12, 'p4_0.wav', -9.16), (13, 'p4_0.wav', -3.1)]
+passage p5 [(14, 'p5_4.wav', -4.07), (15, 'p5_3.wav', -4.84), (16, 'p5_3.wav', -2.71)]
+passage p6 [(17, 'p6_2.wav', -4.77), (18, 'p6_0.wav', -2.59)]
+passage p7 [(19, 'p7_2.wav', -8.09), (20, 'p7_3.wav', -4.11)]
+passage p8 [(21, 'p8_2.wav', -1.18), (22, 'p8_5.wav', -3.18), (23, 'p8_4.wav', -3.53)]
+durée 50.71 chute médiane fin de phrase -4.2 demi-tons
