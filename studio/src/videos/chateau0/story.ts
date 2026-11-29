@@ -175,7 +175,9 @@ const SHOTS: Shot[] = [
     cam: (_w, u) => O(C0, 0.3, 1.5, 34, 46, 70, 52, 0, 0, u, 44) },
   // ——— À mille, de vraies murailles de pierre.
   { w: "À mille", fr: "Au ras du sol : la muraille de pierre jaillit devant l'objectif, puis le drone monte au chemin de ronde (gardes)", g: DAY, fx: (u) => ({ shake: u < 0.35 ? 0.35 : 0 }),
-    cam: (_w, u) => { const k = gl(u), a = 1.2 - 0.55 * k, r = 56 + 8 * k, y = 1.6 + 20 * k * k, ta = a - 0.3; return { P: V(Math.cos(a) * r, PH + y, Math.sin(a) * r), T: V(Math.cos(ta) * IN_R, PH + 4 + 4 * k, Math.sin(ta) * IN_R), fov: 46 }; } },
+    cam: (_w, u) => { const k = gl(u), a = 1.2 - 0.4 * k, r = 56 + 2 * k, y = 1.6 + 3 * k, ta = a - 0.3; return { P: V(Math.cos(a) * r, PH + y, Math.sin(a) * r), T: V(Math.cos(ta) * IN_R, PH + 4 + 4 * k, Math.sin(ta) * IN_R), fov: 46 }; } },
+  { w: "Hautes de dix mètres", fr: "Grue le long de la muraille jusqu'au chemin de ronde où marchent les gardes", g: DAY,
+    cam: (_w, u) => { const k = gl(u), a = 0.8 - 0.25 * k, r = 50 + 10 * k, ta = a - 0.12; return { P: V(Math.cos(a) * r, PH + 1.5 + 19 * k, Math.sin(a) * r), T: V(Math.cos(ta) * IN_R, PH + 6 + 3 * k, Math.sin(ta) * IN_R), fov: 46 }; } },
   // ——— À deux mille, quatre tours et une forge.
   { w: "À deux mille", fr: "Une grande tour sort de terre au premier plan, le drone tourne autour du château et passe au-dessus de la forge fumante", g: DAY,
     cam: (_w, u) => { const k = gl(u), a = 1.3 + 0.95 * k, r = 100 - 34 * k; return { P: V(Math.sin(a) * r, PH + 46 - 12 * k, Math.cos(a) * r), T: L(V(0, PH + 8, 0), FORGE.clone().add(V(0, 4, 0)), k), fov: 44 }; } },
@@ -216,8 +218,10 @@ const SHOTS: Shot[] = [
   { w: "C'était une armée", fr: "Travelling fulgurant depuis la colline au-dessus des villages jusqu'à l'armée qui couvre la plaine", g: DAY, fx: (u) => ({ speed: Math.sin(u * Math.PI) }),
     cam: (_w, u, t) => { const m = marchAt(t); return G(lc(GUET_ROCK.x, 4.4, GUET_ROCK.z - 0.6), V(70, 70, AZ2 + 90 + m), g(-6, 2.5, RIDGE - 10), V(0, 0, AZ2 - 80 + m), 30, u, 50, ex); } },
   // ——— Des milliers de soldats, des chevaliers, des cavaliers, et même des géants.
-  { w: "Des milliers", fr: "Drone haut au-dessus de l'armée entière : régiments, tours de siège, poussière, jusqu'à l'horizon", g: DAY,
-    cam: (_w, u, t) => { const m = marchAt(t); return G(V(70, 70, AZ2 + 90 + m), V(-40, 60, AZ2 + 40 + m), V(0, 0, AZ2 - 80 + m), V(-30, 0, AZ2 - 150 + m), 50, u); } },
+  { w: "Si grande", fr: "Le drone s'élève très haut : l'armée couvre la plaine jusqu'à l'horizon", g: DAY,
+    cam: (_w, u, t) => { const m = marchAt(t); return G(V(70, 70, AZ2 + 90 + m), V(150, 170, AZ2 + 170 + m), V(0, 0, AZ2 - 80 + m), V(-20, 0, AZ2 - 230 + m), 50, u, 46); } },
+  { w: "Des milliers", fr: "Glissé de drone en rase-mottes au-dessus des régiments, étendards et tours de siège", g: DAY,
+    cam: (_w, u, t) => { const m = marchAt(t); return G(g(-110, 16, AZ2 - 10 + m), g(-20, 12, AZ2 - 30 + m), g(-80, 0, AZ2 - 90 + m), g(10, 0, AZ2 - 120 + m), 48, u); } },
   { w: "des chevaliers", fr: "Au ras des heaumes : les chevaliers en armure brillante, plumets rouges", g: DAY,
     cam: (_w, u, t) => { const m = marchAt(t), z = AZ2 + 6 + m; return G(g(-16, 3.2, z), g(-4, 3.0, z), g(-10, 2.2, z - 8), g(2, 2.2, z - 8), 44, u); } },
   { w: "des cavaliers", fr: "Travelling latéral le long de la cavalerie de l'aile gauche, lances baissées", g: DAY,
@@ -234,6 +238,9 @@ const SHOTS: Shot[] = [
   { w: "qui n'a jamais", fr: "Orbite en contre-plongée autour du chef, l'armée derrière lui", g: DAY,
     cam: (w, u) => { const h = headOf(w.actors.chef), a = 0.4 + 1.6 * gl(u), R = 6.8 - 1.2 * gl(u); return { P: h.clone().add(V(Math.sin(a) * R, -1.0, Math.cos(a) * R)), T: h.clone().add(V(0, -0.3, 0)), fov: 44 }; },
     st: (w, u, t) => { chef(w, t, { expr: u > 0.55 ? "smug" : "angry" }); } },
+  { w: "Ses soldats", fr: "Gros plan en contre-plongée sur le chef, cape au vent ; il sourit, puis son regard se durcit", g: DAY,
+    cam: (w, u) => { const h = headOf(w.actors.chef); return G(h.clone().add(V(1.8, -0.9, 5.2)), h.clone().add(V(1.0, -0.6, 3.6)), h.clone().add(V(0, -0.2, 0)), h.clone().add(V(0, -0.1, 0)), 42, u); },
+    st: (w, u, t) => { chef(w, t, { expr: u < 0.5 ? "smug" : "angry" }); } },
   // ——— Ils seront là dans quarante-huit heures.
   { w: "Ils seront là", fr: "Le chef pointe vers la colline ; grue qui s'élève derrière lui : l'armée marche vers la colline au loin ; minuteur 48:00:00", g: DAY,
     cam: (w, u) => { const h = headOf(w.actors.chef); return G(h.clone().add(V(2.2, -0.8, 6.0)), h.clone().add(V(3, 5, -14)), h.clone().add(V(0, -0.3, 0)), h.clone().add(V(0, 1, 60)), 44, u, 46); },
