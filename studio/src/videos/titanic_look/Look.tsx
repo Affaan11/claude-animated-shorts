@@ -7,6 +7,8 @@ import { useThree, addAfterEffect } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, TiltShiftEffect, KernelSize, Effect, GodRaysEffect, SMAAEffect } from "postprocessing";
 import { build, CAM, Style } from "./scene";
+import { deckShot, stairShot } from "./scenes2";
+export type Scene = "ext" | "deck" | "stair";
 import { premium, placeEnv } from "../chateau0/premium";
 
 export const TLW = 1080, TLH = 1920;
@@ -41,12 +43,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 }`;
 class Engrave extends Effect { constructor() { super("Engrave", ENGRAVE, { uniforms: new Map([["uGain", new THREE.Uniform(2.1)]]) }); } }
 
-const Inner: React.FC<{ st: Style }> = ({ st }) => {
+const Inner: React.FC<{ st: Style; sc: Scene }> = ({ st, sc }) => {
   const f = useCurrentFrame();
   const { camera, scene, invalidate, gl } = useThree();
-  const w = useMemo(() => { const r = build(st);
+  const w = useMemo(() => { const r: { root: THREE.Group; flare?: THREE.Mesh; cam: { P: readonly number[]; T: readonly number[]; fov: number }; tilt: { offset: number; area: number } } = sc === "ext" ? { ...build(st), cam: CAM[st], tilt: { offset: 0.04, area: 0.42 } } : sc === "deck" ? deckShot(st) : stairShot(st);
     if (st !== "B") r.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const x of Array.isArray(m) ? m : m ? [m] : []) if ((x as THREE.MeshStandardMaterial).isMeshStandardMaterial && !(x as THREE.MeshStandardMaterial).transparent) premium(x as THREE.MeshStandardMaterial, { grad: st === "A" ? 0.22 : 0.14, rim: st === "A" ? 0.5 : 0.35 }); });
-    return r; }, [st]);
+    return r; }, [st, sc]);
   const cam = camera as THREE.PerspectiveCamera;
   const fx = useMemo(() => {
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
@@ -54,16 +56,17 @@ const Inner: React.FC<{ st: Style }> = ({ st }) => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: st === "A" ? 0.75 : 0.6, luminanceThreshold: 0.85, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.75, levels: 8 });
     const sat = new HueSaturationEffect({ saturation: st === "A" ? 0.36 : 0.32 }), bc = new BrightnessContrastEffect({ contrast: st === "A" ? 0.12 : 0.2, brightness: st === "A" ? 0.04 : 0 });
     const vig = new VignetteEffect({ offset: 0.3, darkness: st === "A" ? 0.35 : 0.5 });
-    if (st === "A") return [bloom, tone, sat, bc, new SMAAEffect(), new TiltShiftEffect({ offset: 0.04, focusArea: 0.42, feather: 0.25, kernelSize: KernelSize.MEDIUM, resolutionScale: 0.6 }), vig];
+    if (st === "A") return [bloom, tone, sat, bc, new SMAAEffect(), new TiltShiftEffect({ offset: w.tilt.offset, focusArea: w.tilt.area, feather: 0.25, kernelSize: KernelSize.MEDIUM, resolutionScale: 0.6 }), vig];
+    if (!w.flare) return [bloom, tone, sat, bc, new SMAAEffect(), vig];
     const rays = new GodRaysEffect(cam, w.flare, { density: 0.9, decay: 0.93, weight: 0.5, exposure: 0.55, samples: 60, clampMax: 1, blur: true });
     return [rays, bloom, tone, sat, bc, new SMAAEffect(), vig];
   }, [st, w, cam]);
   const chain = useMemo(() => (<EffectComposer multisampling={0}>{fx.map((e, k) => <primitive key={k} object={e} dispose={null} />)}</EffectComposer>), [fx]);
   const env = useMemo(() => placeEnv(gl, "night"), [gl]);
-  const c = CAM[st];
+  const c = w.cam;
   scene.background = new THREE.Color("#04071a"); scene.environment = env; scene.environmentIntensity = st === "B" ? 0.9 : 0.6;
-  scene.fog = new THREE.FogExp2(st === "C" ? "#14244a" : st === "B" ? "#8a92a4" : "#16264c", st === "C" ? 0.0011 : 0.0007);
-  cam.position.set(c.P[0], c.P[1], c.P[2]); cam.lookAt(c.T[0], c.T[1], c.T[2]); cam.fov = c.fov; cam.near = 1; cam.far = 6000; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  scene.fog = sc === "stair" ? null : new THREE.FogExp2(st === "C" ? "#14244a" : st === "B" ? "#8a92a4" : "#16264c", (st === "C" ? 0.0011 : 0.0007) * (sc === "deck" ? 4 : 1));
+  cam.position.set(c.P[0], c.P[1], c.P[2]); cam.lookAt(c.T[0], c.T[1], c.T[2]); cam.fov = c.fov; cam.near = sc === "ext" ? 1 : 0.1; cam.far = 6000; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   useEffect(() => {
     const h = delayRender(`frame ${f}`); let done = false;
     const finish = () => { if (!done) { done = true; continueRender(h); } };
@@ -73,10 +76,10 @@ const Inner: React.FC<{ st: Style }> = ({ st }) => {
   return (<><primitive object={w.root} dispose={null} />{chain}</>);
 };
 
-export const TitanicLook: React.FC<{ style: Style }> = ({ style }) => (
+export const TitanicLook: React.FC<{ style: Style; scene?: Scene }> = ({ style, scene = "ext" }) => (
   <AbsoluteFill style={{ background: "#04071a" }}>
-    <ThreeCanvas width={TLW} height={TLH} frameloop="demand" gl={{ antialias: false, stencil: false }} camera={{ fov: 42, near: 1, far: 6000 }}>
-      <Inner st={style} />
+    <ThreeCanvas width={TLW} height={TLH} frameloop="demand" shadows gl={{ antialias: false, stencil: false }} camera={{ fov: 42, near: 1, far: 6000 }}>
+      <Inner st={style} sc={scene} />
     </ThreeCanvas>
   </AbsoluteFill>
 );
