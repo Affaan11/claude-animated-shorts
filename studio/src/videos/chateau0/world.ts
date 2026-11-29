@@ -36,6 +36,12 @@ export const H = (x: number, z: number) => {
   const rm = (1 - sm((riverD(x, z) - 6) / 12)) * sm((r - 120) / 30), wm = Math.max(lm, rm);
   return (plateau + roll + ridge + mnt + hillsE) * (1 - wm) + wm * (lm > rm ? -9 : -6);
 };
+/** hauteur du maillage affiché (grille de 10 m, interpolation bilinéaire) : pose la végétation et les rochers sur la surface visible,
+ *  et non sur le relief exact (sur les pentes raides, l'écart dépassait plusieurs mètres → arbres « volants ») */
+export const Hm = (x: number, z: number) => { const gx = (x + 2200) / 10, gz = (z + 2500) / 10, i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j;
+  const X = (k: number) => k * 10 - 2200, Z = (k: number) => k * 10 - 2500;
+  const a = H(X(i), Z(j)), b = H(X(i + 1), Z(j)), c = H(X(i), Z(j + 1)), d = H(X(i + 1), Z(j + 1));
+  return Math.min((a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz, H(x, z)); };
 export const SEA = -3.2;   // niveau de l'eau (lac, rivière)
 export const forestD = (x: number, z: number) => sm((x - 150) / 120) * (z > -380 ? 1 : 0) * (0.55 + 0.45 * Math.sin(x * 0.02) * Math.cos(z * 0.017));
 
@@ -59,7 +65,7 @@ const terrain = () => {
     if (Math.abs(x) < 3.5 && z > 76 && z < 700) c.set("#c8b088");                                                // chemin vers le sud
     if (y < SEA + 1.2) c.lerp(c2.set("#c8b890"), 0.8);                                                           // berges
     const m = MOUNT(x, z);
-    if (m > 0.02) { c.lerp(c2.set(slope > 0.35 ? "#7a7470" : "#8a8a6a"), sm((y - 30) / 60) * 0.9 + sm(slope * 2.2 - 0.4) * 0.6);
+    if (m > 0.02) { c.lerp(c2.set(slope > 0.35 ? "#8a7454" : "#6a9a44"), Math.min(0.85, sm((y - 60) / 90) * 0.7 + sm(slope * 2.2 - 0.6) * 0.5));
       if (y > 175 - 30 * hash(i, 8)) c.lerp(c2.set("#f4f6fa"), sm((y - 170) / 40) * (slope > 0.6 ? 0.4 : 1)); }        // neige
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
@@ -88,14 +94,14 @@ export class Nature { root = new THREE.Group(); clouds: THREE.Sprite[] = [];
       T[(m > 0.05 || fd > 0.5) && hash(i, 54) < 0.8 ? 0 : 1].push({ x, z, s: 0.8 + hash(i, 55) * 0.7, k: hash(i, 56) }); }
     const greens = ["#2f6a34", "#3a7a3a", "#4a8a3a", "#2a5a30", "#5a9a40"];
     [pine, oak].forEach((g, j) => { const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), T[j].length);
-      T[j].forEach((t, i) => { d.position.set(t.x, H(t.x, t.z) - 0.3, t.z); d.rotation.set(0, t.k * 6, 0); d.scale.setScalar(t.s * (j ? 1 : 1.15)); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+      T[j].forEach((t, i) => { d.position.set(t.x, Hm(t.x, t.z) - 0.6, t.z); d.rotation.set(0, t.k * 6, 0); d.scale.setScalar(t.s * (j ? 1 : 1.15)); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
         im.setColorAt(i, new THREE.Color(j && t.k > 0.85 ? "#d8a03a" : greens[Math.floor(t.k * 5)])); });
       im.castShadow = true; im.receiveShadow = true; this.root.add(im); });
     // rochers au pied des montagnes et dans les collines
     const rk = new THREE.IcosahedronGeometry(1, 0), rocks: THREE.Matrix4[] = [];
     for (let i = 0; i < 6000 && rocks.length < 1400; i++) { const x = -1100 + hash(i, 61) * 1500, z = -900 + hash(i, 62) * 1600, m = MOUNT(x, z) + 0.06 * (Math.hypot(x, z) > 160 ? 1 : 0);
-      if (hash(i, 63) > m * 0.9 || H(x, z) < SEA + 1) continue; const s = 1 + hash(i, 64) * (m > 0.1 ? 9 : 2.5);
-      d.position.set(x, H(x, z) - s * 0.25, z); d.rotation.set(hash(i, 65) * 3, hash(i, 66) * 6, hash(i, 67) * 3); d.scale.set(s, s * (0.5 + hash(i, 68) * 0.4), s * (0.7 + hash(i, 69) * 0.5)); d.updateMatrix(); rocks.push(d.matrix.clone()); }
+      if (hash(i, 63) > m * 0.9 || H(x, z) < SEA + 1 || H(x, z) > 150) continue; const s = 1 + hash(i, 64) * (m > 0.1 ? 9 : 2.5);
+      d.position.set(x, Hm(x, z) - s * 0.3, z); d.rotation.set(hash(i, 65) * 3, hash(i, 66) * 6, hash(i, 67) * 3); d.scale.set(s, s * (0.5 + hash(i, 68) * 0.4), s * (0.7 + hash(i, 69) * 0.5)); d.updateMatrix(); rocks.push(d.matrix.clone()); }
     const ri = new THREE.InstancedMesh(rk, M("#9a948a", 0.95, rep(stoneTex(), 0.5, 0.5), { flatShading: true }), rocks.length); rocks.forEach((m, i) => ri.setMatrixAt(i, m)); ri.castShadow = ri.receiveShadow = true; this.root.add(ri);
     // eau : grande nappe au niveau SEA (n'apparaît que dans les creux : lac et rivière)
     const wt = ctex("lakewater", 256, 256, (q) => { q.fillStyle = "#3a7ab8"; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { q.strokeStyle = `rgba(220,240,255,${0.15 + hash(i, 2) * 0.25})`; q.lineWidth = 1.5; const y = hash(i, 3) * 256, x = hash(i, 4) * 256; q.beginPath(); q.moveTo(x, y); q.lineTo(x + 10 + hash(i, 5) * 24, y); q.stroke(); } }, true);
