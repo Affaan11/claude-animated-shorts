@@ -90,7 +90,7 @@ const Old: React.FC<{ f: number }> = ({ f }) => (<>
 </>);
 /** éblouissement : la lumière (hors champ) inonde l'image */
 const Dazzle: React.FC<{ k: number }> = ({ k }) => k < 0.01 ? null : (
-  <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at 45% 42%, rgba(255,252,240,${0.9 * k}) 0%, rgba(255,246,225,${0.75 * k}) 35%, rgba(255,240,210,${0.35 * k}) 70%, rgba(255,236,200,${0.15 * k}) 100%)`, mixBlendMode: "screen" }} />);
+  <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at 45% 42%, rgba(255,252,240,${0.55 * k}) 0%, rgba(255,246,225,${0.35 * k}) 30%, rgba(255,240,210,${0.12 * k}) 65%, rgba(255,236,200,0) 100%)`, mixBlendMode: "screen" }} />);
 
 const Overlay: React.FC = () => { const f = useCurrentFrame(); const i = shotAt(f), fx = fxOf(i, uOf(i, f), f / FPS);
   return (<>{fx.sepia ? <Old f={f} /> : null}<Speed k={fx.speed ?? 0} f={f} /><Dazzle k={fx.dazzle ?? 0} /></>); };

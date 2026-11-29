@@ -202,19 +202,19 @@ const SHOTS: Shot[] = [
     st: (w, u, t) => { const a = walkTo(w, "heroPJ", 0.2, -5.5, -5.6, -5.5, u, t, { expr: "scared", armR: -1.2, lean: 0.18 }, 2.3); torchOn(w, a, 0.7); return a.root.position.clone().add(V(0, 1, 0)); },
     fx: () => ({ speed: 0.5 }) },
   // 20 — Ça venait de chez moi : il s'arrête devant sa maison et la regarde (contre-plongée, fenêtre du haut allumée)
-  { w: "Ca venait de chez", place: "night", focus: [V(0, 0, -10), 16], cam: (w, u) => G(V(-2.6, 0.7, -4.2), V(-2.2, 0.8, -4.8), V(0.4, 2.6, -12), V(0.2, 3.4, -12), 48, u, 44),
-    st: (w, u, t) => { const a = put(w, "heroPJ", -0.6, -7.6, Math.PI - 0.15, t, { expr: ex(u, [[0, "worried"], [0.5, "scared"]]), armR: -0.5, headPitch: -0.3 }); torchOn(w, a, 0.4); return V(-0.6, 1.1, -7.6); } },
+  { w: "Ca venait de chez", place: "night", focus: [V(0, 0, -10), 16], cam: (w, u) => G(V(-1.9, 1.0, -3.6), V(-1.5, 1.1, -4.1), V(0.2, 2.3, -12), V(0.1, 3.0, -12), 48, u, 44),
+    st: (w, u, t) => { const a = put(w, "heroPJ", -0.5, -6.4, Math.PI - 0.15, t, { expr: ex(u, [[0, "worried"], [0.5, "scared"]]), armR: -0.5, headPitch: -0.3 }); torchOn(w, a, 0.4); return V(-0.5, 1.1, -6.4); } },
   // 21 — Je suis entré. CLAP, CLAP, CLAP : dans l'entrée, la porte s'ouvre, il entre ; tremblement sur chaque CLAP
-  { w: "Je suis entre", place: "room", cam: (w, u) => G(SW.clone().add(V(1.6, 1.3, 0.9)), SW.clone().add(V(1.9, 1.25, 0.8)), SW.clone().add(V(4.3, 1.1, 0.3)), SW.clone().add(V(3.9, 1.1, 0.3)), 46, u, 42),
+  { w: "Je suis entre", place: "room", cam: (w, u) => G(SW.clone().add(V(1.3, 1.35, 0.9)), SW.clone().add(V(1.5, 1.3, 0.8)), SW.clone().add(V(4.3, 1.1, 0.3)), SW.clone().add(V(3.9, 1.1, 0.3)), 46, u, 42),
     st: (w, u, t) => { const fd = w.sw.frontDoor.children[0]; const o = sm(u / 0.3); if (fd) fd.rotation.y = -o * 1.3;
-      const a = walkTo(w, "heroPJ", SW.x + 4.9, SW.z + 0.3, SW.x + 3.5, SW.z + 0.2, sm(u / 0.5), t, { expr: et(t, [[0, "worried"], [CLAPS[4] - 0.05, "shock"], [CLAPS[6] + 0.3, "scared"]]), armR: -0.9, headPitch: t > CLAPS[4] ? -0.25 : 0 }, 1.0, SW.y);
-      torchOn(w, a, 0.6); if (w.cam) w.burst.set(head(a), w.cam, pulse(t, CLAPS, 0.2), t, 0.34); return a.root.position.clone().add(V(0, 1, 0)); },
+      const a = walkTo(w, "heroPJ", SW.x + 4.9, SW.z + 0.3, SW.x + 3.95, SW.z + 0.2, sm(u / 0.5), t, { expr: et(t, [[0, "worried"], [CLAPS[4] - 0.05, "shock"], [CLAPS[6] + 0.3, "scared"]]), armR: -0.9, headPitch: t > CLAPS[4] ? -0.25 : 0 }, 1.0, SW.y);
+      torchOn(w, a, 0.35); if (w.cam) w.burst.set(head(a), w.cam, pulse(t, CLAPS, 0.2), t, 0.34); return a.root.position.clone().add(V(0, 1, 0)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.2 }) },
   // 22 — Ça venait d'en haut : caméra en haut de l'escalier, le héros en bas, tout petit
   { w: "Ca venait d'en haut", place: "room", cam: (w, u) => G(SW.clone().add(V(-2.2, 4.9, -0.4)), SW.clone().add(V(-1.8, 4.6, -0.5)), SW.clone().add(V(3.4, 0.6, -0.3)), SW.clone().add(V(3.4, 0.8, -0.4)), 46, u, 40),
     st: (w, u, t) => { const a = put(w, "heroPJ", SW.x + 3.5, SW.z - 0.3, -1.6, t, { expr: "scared", headPitch: -0.45, armR: -1.9 }, SW.y); torchOn(w, a, 0.5); return SW.clone().add(V(3.5, 0.9, -0.3)); } },
   // 23 — J'ai pris l'escalier pour prévenir mes parents : il monte, caméra qui le suit de côté
-  { w: "J'ai pris l'escalier", place: "room", cam: (w, u) => { const p = w.sw.stepAt(cl(u * 0.9)); return G(p.clone().add(V(1.0, 1.1, 2.5)), p.clone().add(V(0.4, 1.1, 2.4)), p.clone().add(V(0, 0.9, 0)), p.clone().add(V(-0.2, 1.0, 0)), 44, 0.5); },
+  { w: "J'ai pris l'escalier", place: "room", cam: (w, u) => { const p = w.sw.stepAt(cl(u * 0.9)); return G(p.clone().add(V(1.0, 1.1, 2.5)), p.clone().add(V(0.4, 1.1, 2.4)), p.clone().add(V(0, 1.15, 0)), p.clone().add(V(-0.2, 1.25, 0)), 46, 0.5); },
     st: (w, u, t) => { const p = w.sw.stepAt(cl(u * 0.95)); const a = put(w, "heroPJ", p.x, p.z, -Math.PI / 2, t, { walk: 1.1, expr: ex(u, [[0, "worried"], [0.6, "focus"]]), armR: -1.0 }, p.y); torchOn(w, a, 0.5); return p.clone().add(V(0, 1, 0)); } },
   // 24 — mais plus je m'approchais… plus c'était fort : il avance sur le palier vers la porte (en pied)
   { w: "mais plus je", place: "room", cam: (w, u) => G(SWD().add(V(3.6, 1.2, 1.1)), SWD().add(V(3.0, 1.15, 1.0)), SWD().add(V(0, 1.0, 0)), SWD().add(V(0, 1.0, 0)), 46, u, 42),
@@ -224,47 +224,47 @@ const SHOTS: Shot[] = [
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.9, SWD().z + 0.05, -Math.PI / 2, t, { expr: "shock", armR: -0.7, cover: pulse(t, CLAPS, 0.1) * 0.3 }, SWD().y); torchOn(w, a, 0.3); if (w.cam) w.burst.set(head(a), w.cam, pulse(t, CLAPS, 0.2), t, 0.34); w.sw.leak.emissiveIntensity = 2.5 + pulse(t, CLAPS, 0.08) * 4; return SWD().add(V(0.9, 1, 0)); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.0 }) },
   // 26 — Ça venait de la chambre de papa et maman : il lève la main vers la pancarte « PAPA ❤ MAMAN »
-  { w: "Ca venait de la chambre", place: "room", cam: (w, u) => G(SWD().add(V(1.5, 1.45, 1.2)), SWD().add(V(1.3, 1.5, 0.9)), SWD().add(V(0.1, 1.55, 0.05)), SWD().add(V(0.1, 1.6, 0.05)), 42, u, 38),
+  { w: "Ca venait de la chambre", place: "room", cam: (w, u) => G(SWD().add(V(2.5, 1.6, 1.15)), SWD().add(V(2.2, 1.6, 0.95)), SWD().add(V(0.35, 1.4, 0)), SWD().add(V(0.3, 1.45, 0)), 44, u, 40),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z - 0.1, -Math.PI / 2 + 0.2, t, { expr: ex(u, [[0, "worried"], [0.55, "suspicious"]]), point: sm((u - 0.2) / 0.3) * 1.2 - 0.4, headPitch: -0.1 }, SWD().y); a.torch!.visible = false; w.cone.visible = false; w.beam.intensity = 0; return SWD().add(V(0.3, 1.5, 0)); } },
   // 27 — J'ai collé mon oreille contre la porte. CLAP, CLAP : profil, oreille contre la porte ; sur les CLAP, yeux écarquillés + tremblement
-  { w: "J'ai colle mon oreille", place: "room", cam: (w, u) => G(SWD().add(V(0.5, 1.2, 1.5)), SWD().add(V(0.45, 1.15, 1.25)), SWD().add(V(0.25, 1.1, 0)), SWD().add(V(0.25, 1.1, 0)), 40, u, 34),
+  { w: "J'ai colle mon oreille", place: "room", cam: (w, u) => G(SWD().add(V(0.9, 1.3, 1.45)), SWD().add(V(0.8, 1.25, 1.35)), SWD().add(V(0.35, 1.15, 0)), SWD().add(V(0.35, 1.15, 0)), 46, u, 42),
     st: (w, u, t) => { const k = sm(u / 0.35), c = TW("clap", 10); const a = put(w, "heroPJ", SWD().x + 0.42 - k * 0.0, SWD().z + 0.05, -Math.PI / 2 + Math.PI / 2 * k * 0.9, t, { expr: et(t, [[0, "focus"], [c - 0.05, "shock"]]), lean: k * 0.15, headYaw: 0, armL: -1.3 * k }, SWD().y);
       if (w.cam) w.burst.set(head(a), w.cam, sm((t - c) / 0.12), t, 0.34); return head(a); },
     fx: (u, t) => ({ shake: pulse(t, CLAPS, 0.07) * 1.1 }) },
   // 28 — J'ai frappé : il frappe à la porte (3/4)
-  { w: "J'ai frappe", place: "room", cam: (w, u) => G(SWD().add(V(1.6, 1.3, -0.9)), SWD().add(V(1.4, 1.25, -0.7)), SWD().add(V(0.2, 1.2, 0.1)), SWD().add(V(0.2, 1.2, 0.1)), 42, u, 38),
+  { w: "J'ai frappe", place: "room", cam: (w, u) => G(SWD().add(V(2.6, 1.5, -1.25)), SWD().add(V(2.35, 1.45, -1.05)), SWD().add(V(0.5, 1.15, 0)), SWD().add(V(0.5, 1.15, 0)), 42, u, 38),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2, t, { expr: "focus", knock: true }, SWD().y); return head(a); } },
   // 29 — Et ça s'est arrêté. Silence. : plus près du visage
-  { w: "Et ca s'est arrete", place: "room", cam: (w, u) => G(SWD().add(V(1.45, 1.4, 0.6)), SWD().add(V(1.2, 1.38, 0.45)), SWD().add(V(0.7, 1.32, 0)), SWD().add(V(0.7, 1.33, 0)), 38, u, 34),
+  { w: "Et ca s'est arrete", place: "room", cam: (w, u) => G(SWD().add(V(2.5, 1.42, 0.95)), SWD().add(V(2.2, 1.4, 0.75)), SWD().add(V(0.7, 1.25, 0)), SWD().add(V(0.7, 1.27, 0)), 36, u, 32),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2 + 0.25, t, { expr: ex(u, [[0, "neutral"], [0.45, "worried"]]), headYaw: Math.sin(t * 1.5) * 0.15, headPitch: 0.05 }, SWD().y); w.sw.leak.emissiveIntensity = 1.2; return head(a); } },
   // 30 — Puis ça a recommencé. Plus vite ! : yeux encore plus écarquillés + tremblement rapide
-  { w: "Puis ca a recommence", place: "room", cam: (w, u) => G(SWD().add(V(1.3, 1.35, -0.5)), SWD().add(V(1.05, 1.33, -0.35)), SWD().add(V(0.7, 1.33, 0)), SWD().add(V(0.7, 1.33, 0)), 36, u, 30),
+  { w: "Puis ca a recommence", place: "room", cam: (w, u) => G(SWD().add(V(2.3, 1.38, -0.85)), SWD().add(V(1.95, 1.36, -0.65)), SWD().add(V(0.7, 1.27, 0)), SWD().add(V(0.7, 1.27, 0)), 34, u, 28),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.7, SWD().z, -Math.PI / 2 - 0.25, t, { expr: ex(u, [[0, "scared"], [0.5, "shock"]]) }, SWD().y); w.sw.leak.emissiveIntensity = 2.5 + Math.max(0, Math.sin(t * 22)) * 3;
       if (w.cam) w.burst.set(head(a), w.cam, sm((u - 0.5) / 0.1), t, 0.34); return head(a); },
     fx: (u, t) => ({ shake: u > 0.3 ? 0.35 + 0.45 * Math.max(0, Math.sin(t * 22)) : 0, speed: u > 0.5 ? 0.35 : 0 }) },
   // 31 — « Maman ! Papa ! Vous avez entendu les claps ? » : il parle à la porte (3/4)
-  { w: "Maman Papa", place: "room", cam: (w, u) => G(SWD().add(V(1.9, 1.4, 0.9)), SWD().add(V(1.6, 1.35, 0.8)), SWD().add(V(0.5, 1.25, 0)), SWD().add(V(0.5, 1.25, 0)), 40, u, 36),
+  { w: "Maman Papa", place: "room", cam: (w, u) => G(SWD().add(V(2.75, 1.5, 1.2)), SWD().add(V(2.45, 1.45, 1.0)), SWD().add(V(0.55, 1.15, 0)), SWD().add(V(0.55, 1.15, 0)), 42, u, 38),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2, t, { expr: "worried", talk: true, headPitch: -0.05 }, SWD().y); return head(a); } },
   // 32 — Ma mère a dit : « Non, mon chéri. : autre angle (contre-plongée de profil)
-  { w: "Ma mere a dit", place: "room", cam: (w, u) => G(SWD().add(V(0.9, 0.6, -1.3)), SWD().add(V(1.0, 0.7, -1.1)), SWD().add(V(0.6, 1.35, 0)), SWD().add(V(0.6, 1.35, 0)), 44, u, 40),
+  { w: "Ma mere a dit", place: "room", cam: (w, u) => G(SWD().add(V(2.1, 0.5, -1.25)), SWD().add(V(1.95, 0.6, -1.05)), SWD().add(V(0.7, 1.3, 0)), SWD().add(V(0.7, 1.3, 0)), 46, u, 42),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2, t, { expr: ex(u, [[0, "neutral"], [0.5, "suspicious"]]), headYaw: 0.1 }, SWD().y); return head(a); } },
   // 33 — Ça doit être le lave-vaisselle. N'entre pas. : plus proche, buste
-  { w: "Ca doit etre", place: "room", cam: (w, u) => G(SWD().add(V(1.9, 1.38, 0.15)), SWD().add(V(1.65, 1.36, 0.1)), SWD().add(V(0.75, 1.3, 0)), SWD().add(V(0.75, 1.3, 0)), 36, u, 32),
+  { w: "Ca doit etre", place: "room", cam: (w, u) => G(SWD().add(V(2.6, 1.4, 0.35)), SWD().add(V(2.3, 1.38, 0.25)), SWD().add(V(0.75, 1.25, 0)), SWD().add(V(0.75, 1.25, 0)), 34, u, 30),
     st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.75, SWD().z, -Math.PI / 2 + 0.6, t, { expr: ex(u, [[0, "suspicious"], [0.6, "susL"]]), headYaw: -0.4 }, SWD().y); return head(a); } },
   // 34 — On n'a pas de lave-vaisselle : filtre « ancien », papa et maman font la vaisselle à la main
-  { w: "On n'a pas de", place: "kitchen", cam: (w, u) => G(KI.clone().add(V(-1.6, 1.6, 0.9)), KI.clone().add(V(-1.2, 1.55, 0.6)), KI.clone().add(V(0.1, 1.15, -1.5)), KI.clone().add(V(0.1, 1.2, -1.5)), 42, u, 38),
+  { w: "On n'a pas de", place: "kitchen", cam: (w, u) => G(KI.clone().add(V(-2.1, 1.7, 1.7)), KI.clone().add(V(-1.7, 1.65, 1.4)), KI.clone().add(V(0.05, 1.2, -1.3)), KI.clone().add(V(0.05, 1.2, -1.3)), 46, u, 42),
     st: (w, u, t) => { put(w, "papa", KI.x + 0.45, KI.z - 1.15, 2.85, t, { expr: "smile", reach: 0.6 + 0.08 * Math.sin(t * 6), headYaw: -0.4 }, KI.y); put(w, "maman", KI.x - 0.35, KI.z - 1.15, 3.4, t, { expr: "happy", reach: 0.55 + 0.08 * Math.sin(t * 6 + 1), headYaw: 0.4 }, KI.y);
       w.fx.sparkle(KI.clone().add(V(0.05, 1.05, -1.6)), (t % 1.2), 0.25, 5, 0.08); return KI.clone().add(V(0.05, 1.2, -1.15)); }, fx: () => ({ sepia: true }) },
   // 35 — J'avais peur, mais il fallait que je sache : de face, buste ; peur → détermination
-  { w: "J'avais peur", place: "room", cam: (w, u) => G(SWD().add(V(0.25, 1.35, 0.05)), SWD().add(V(0.22, 1.33, 0.05)), SWD().add(V(1.1, 1.3, 0)), SWD().add(V(1.1, 1.3, 0)), 40, u, 36),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.15, SWD().z, -Math.PI / 2, t, { expr: ex(u, [[0, "scared"], [0.45, "worried"], [0.7, "focus"]]), headPitch: u > 0.7 ? -0.08 : 0.05 }, SWD().y); return head(a); } },
+  { w: "J'avais peur", place: "room", cam: (w, u) => G(SWD().add(V(0.2, 1.35, 0.45)), SWD().add(V(0.2, 1.33, 0.35)), SWD().add(V(1.6, 1.2, 0)), SWD().add(V(1.6, 1.22, 0)), 48, u, 44),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.65, SWD().z, -Math.PI / 2 + 0.25, t, { expr: ex(u, [[0, "scared"], [0.45, "worried"], [0.7, "focus"]]), headPitch: u > 0.7 ? -0.08 : 0.05 }, SWD().y); return head(a); } },
   // 36 — J'ai attrapé la poignée : de face, il tend la main vers la poignée
-  { w: "J'ai attrape la poignee", place: "room", cam: (w, u) => G(SWD().add(V(0.25, 1.15, -0.45)), SWD().add(V(0.25, 1.12, -0.4)), SWD().add(V(0.95, 1.15, 0.05)), SWD().add(V(0.95, 1.1, 0.05)), 42, u, 38),
-    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 0.95, SWD().z + 0.05, -Math.PI / 2 + 0.15, t, { expr: "focus", armR: -1.45 * sm(u / 0.5), headPitch: 0.1 }, SWD().y); return head(a); } },
+  { w: "J'ai attrape la poignee", place: "room", cam: (w, u) => G(SWD().add(V(0.15, 1.2, -1.05)), SWD().add(V(0.15, 1.15, -0.95)), SWD().add(V(1.1, 1.05, 0.05)), SWD().add(V(1.1, 1.0, 0.05)), 48, u, 44),
+    st: (w, u, t) => { const a = put(w, "heroPJ", SWD().x + 1.3, SWD().z + 0.05, -Math.PI / 2 + 0.15, t, { expr: "focus", armR: -1.45 * sm(u / 0.5), headPitch: 0.1 }, SWD().y); return head(a); } },
   // 37 — et j'ai ouvert la porte : caméra dans la chambre, la porte s'ouvre, le héros ébloui par une lumière très forte (source jamais visible) ; coupe nette
   { w: "et j'ai ouvert", place: "room", cam: () => ({ P: SWD().add(V(-1.6, 1.25, -0.25)), T: SWD().add(V(1.0, 1.2, 0.08)), fov: 42 }),
     st: (w, u, t) => { const o = sm((u - 0.05) / 0.35); w.sw.door.rotation.y = o * 1.45; const a = put(w, "heroPJ", SWD().x + 0.85, SWD().z + 0.05, -Math.PI / 2, t, { expr: o > 0.3 ? "shock" : "focus", armR: -1.4 + o * 0.4, cover: o > 0.5 ? (o - 0.5) * 0.9 : 0, lean: -o * 0.08 }, SWD().y);
-      w.dazzle.position.copy(SWD().add(V(-1.9, 1.5, -0.3))); w.dazzle.target.position.copy(head(a)); w.dazzle.intensity = o * 260; return head(a); },
+      w.dazzle.position.copy(SWD().add(V(-1.9, 1.5, -0.3))); w.dazzle.target.position.copy(head(a)); w.dazzle.intensity = o * 45; return head(a); },
     fx: (u) => ({ dazzle: sm((u - 0.15) / 0.5) }) },
 ];
 
