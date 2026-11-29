@@ -54,13 +54,13 @@ const brickTex = () => ctex("fbrick", 128, 128, (g) => { g.fillStyle = "#d8d0c4"
 const leafTex = () => ctex("fleaf", 256, 256, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2600; i++) { const l = hash(i, 81); g.fillStyle = l < 0.55 ? `rgba(0,0,0,${0.08 + l * 0.25})` : `rgba(255,255,220,${(l - 0.55) * 0.5})`; g.beginPath(); g.ellipse(hash(i, 82) * 256, hash(i, 83) * 256, 5, 3, hash(i, 84) * 3, 0, 7); g.fill(); } }, true);
 const skyTex = () => ctex("fsky", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, "#2f7fe0"); gr.addColorStop(0.3, "#5aa4ee"); gr.addColorStop(0.45, "#a8d4f6"); gr.addColorStop(0.5, "#e8f2f4"); gr.addColorStop(1, "#b8d090"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
+  gr.addColorStop(0, "#1a52c0"); gr.addColorStop(0.18, "#2f74dc"); gr.addColorStop(0.32, "#5a9eec"); gr.addColorStop(0.41, "#9fcdf2"); gr.addColorStop(0.46, "#e6dcd0"); gr.addColorStop(0.49, "#ffd9b0"); gr.addColorStop(0.5, "#ffe8c8"); gr.addColorStop(0.53, "#c8d8a0"); gr.addColorStop(1, "#7a9a60"); /* dégradé premium : bleu profond, azur, pêche doré à l'horizon */ g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
 const cloudTex = (k: number) => ctex(`fcloud${k}`, 512, 256, (g) => { g.clearRect(0, 0, 512, 256);
   for (let i = 0; i < 26; i++) { const x = 70 + hash(i, k * 7 + 1) * 370, y = 150 - Math.sin(((x - 70) / 370) * Math.PI) * (40 + hash(i, k * 7 + 2) * 50), r = 34 + hash(i, k * 7 + 3) * 46;
     const gr = g.createRadialGradient(x, y - r * 0.3, r * 0.1, x, y, r); gr.addColorStop(0, "rgba(255,252,246,0.95)"); gr.addColorStop(0.6, "rgba(248,240,232,0.8)"); gr.addColorStop(1, "rgba(220,215,225,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   const sh = g.createLinearGradient(0, 120, 0, 220); sh.addColorStop(0, "rgba(160,160,190,0)"); sh.addColorStop(1, "rgba(150,150,180,0.35)"); g.globalCompositeOperation = "source-atop"; g.fillStyle = sh; g.fillRect(0, 0, 512, 256); });
 const nightSkyTex = () => ctex("cnsky", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, "#0a1440"); gr.addColorStop(0.3, "#1a2c6a"); gr.addColorStop(0.47, "#3a5a9a"); gr.addColorStop(0.5, "#5a78b0"); gr.addColorStop(1, "#1a2a3a"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
+  gr.addColorStop(0, "#050a2c"); gr.addColorStop(0.22, "#101e58"); gr.addColorStop(0.36, "#1e3678"); gr.addColorStop(0.45, "#3a5296"); gr.addColorStop(0.485, "#6a64a8"); gr.addColorStop(0.5, "#9a7cb0"); gr.addColorStop(0.53, "#2a3048"); gr.addColorStop(1, "#141a28"); /* nuit : bleu nuit, indigo, lueur violette à l'horizon */ g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
 const moonTex = () => ctex("cmoon", 256, 256, (g) => { g.clearRect(0, 0, 256, 256); const gr = g.createRadialGradient(128, 128, 30, 128, 128, 126); gr.addColorStop(0, "rgba(220,230,255,0.9)"); gr.addColorStop(0.35, "rgba(160,190,255,0.25)"); gr.addColorStop(1, "rgba(120,150,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.fillStyle = "#f4f6ff"; g.beginPath(); g.arc(128, 128, 40, 0, 7); g.fill(); g.fillStyle = "rgba(170,180,210,0.5)"; for (const [x, y, r] of [[116, 118, 9], [140, 140, 6], [134, 112, 4]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
 const textTex = (txt: string, bg: string, fg: string, w = 512, h = 128) => ctex(`ftxt_${txt}_${bg}`, w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = `bold ${h * 0.55}px Arial Black, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2 + 4); });
@@ -331,8 +331,8 @@ export class Village {
     // voitures garées
     for (const [x, z, c, ry] of [[-22, 2.6, "#7a8a9a", 0], [28, -2.6, "#a5523f", Math.PI], [52, 2.6, "#d9c8a0", 0], [-46, -2.6, "#3e5f86", Math.PI]] as [number, number, string, number][]) { const cc = car(c); cc.position.set(x, 0, z); cc.rotation.y = ry; p.add(cc); }
     // lumière : soleil d'après-midi chaud + ciel
-    this.sun = new THREE.DirectionalLight("#fff0d4", 5.2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;
-    p.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight("#bfe0ff", "#9ab860", 0.75); p.add(this.hemi);
+    this.sun = new THREE.DirectionalLight("#ffe2b8", 6.4); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;
+    p.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight("#9cc8ff", "#7a9a50", 0.55); p.add(this.hemi);
     this.focus(V(0, 0, -6), 40);
   }
   /** animation du décor (montgolfières qui dérivent, oiseaux qui battent des ailes, nuages) */
@@ -355,7 +355,7 @@ export class Village {
     (this.sky.material as THREE.MeshBasicMaterial).map = on ? nightSkyTex() : skyTex(); (this.sky.material as THREE.MeshBasicMaterial).needsUpdate = true;
     this.stars.visible = on; this.moon.visible = on; for (const b of this.balloons) b.visible = !on; for (const b of this.birds) b.visible = !on; for (const f of this.flies) f.visible = !on;
     for (const c of this.clouds) { (c.material as THREE.SpriteMaterial).color.set(on ? "#4a5a8a" : "#ffffff"); (c.material as THREE.SpriteMaterial).opacity = on ? 0.5 : 0.85; }
-    this.sun.color.set(on ? "#6a8cff" : "#fff0d4"); this.sun.intensity = on ? 1.9 : 5.2; this.hemi.color.set(on ? "#3a58b0" : "#bfe0ff"); this.hemi.groundColor.set(on ? "#141e34" : "#9ab860"); this.hemi.intensity = on ? 0.85 : 0.75;
+    this.sun.color.set(on ? "#7a9aff" : "#ffd6a0"); this.sun.intensity = on ? 2.2 : 6.8; this.hemi.color.set(on ? "#3a58b0" : "#9cc8ff"); this.hemi.groundColor.set(on ? "#141e34" : "#7a9a50"); this.hemi.intensity = on ? 0.7 : 0.45; // premium : clé plus forte et plus chaude, débouchage plus faible et plus froid
     const lg = M("#fff4d8", 0.3, { emissive: "#ffe6b0", emissiveIntensity: 0.25, transmission: 0.3 }, "lglass") as THREE.MeshPhysicalMaterial; lg.emissiveIntensity = on ? 4 : 0.25;
     const wl = M("#5d7488", 0.04, { metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2, emissive: "#ffc878", emissiveIntensity: 0 }, "wglassL") as THREE.MeshPhysicalMaterial; wl.emissiveIntensity = on ? 1.4 : 0;
     const pl = M("#fff2d0", 0.2, { emissive: "#ffd890", emissiveIntensity: 0.8 }, "porchL") as THREE.MeshPhysicalMaterial; pl.emissiveIntensity = on ? 3 : 0.8;

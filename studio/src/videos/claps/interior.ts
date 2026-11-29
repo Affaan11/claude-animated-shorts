@@ -69,7 +69,7 @@ export class Bedroom {
     bx(bed, 1.15, 0.32, 2.1, bw, 0, 0.22, 0, 0.03); bx(bed, 1.08, 0.2, 2.0, M("#f6f4ee", 0.9, {}, "cmat"), 0, 0.48, 0, 0.06);
     bx(bed, 1.2, 1.05, 0.08, bw, 0, 0.6, -1.06, 0.03); bx(bed, 1.2, 0.55, 0.08, bw, 0, 0.36, 1.06, 0.03);
     bx(bed, 0.72, 0.14, 0.36, M("#ffffff", 0.9, { sheen: 1, sheenColor: new THREE.Color("#ffffff") }, "cpill"), 0, 0.66, -0.78, 0.07); this.pillow = V(0, 0.66, -0.78).add(this.bed);
-    this.blanket = bx(bed, 1.16, 0.12, 1.3, M("#ffffff", 0.85, { sheen: 1, sheenColor: new THREE.Color("#ffe8c0"), map: ctex("cquilt", 128, 128, (g) => { g.fillStyle = "#e8803a"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#f6e0a0"; for (let i = 0; i < 16; i++) { g.beginPath(); g.arc((i % 4) * 32 + 16 + (Math.floor(i / 4) % 2) * 8, Math.floor(i / 4) * 32 + 16, 4, 0, 7); g.fill(); } g.strokeStyle = "rgba(0,0,0,0.12)"; g.lineWidth = 2; for (let k = 0; k < 128; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 128); g.moveTo(0, k); g.lineTo(128, k); g.stroke(); } }, true) }, "cquiltM"), 0, 0.66, 0.32, 0.05);
+    this.blanket = bx(bed, 1.16, 0.12, 1.3, M("#ffffff", 0.85, { sheen: 1, sheenColor: new THREE.Color("#ffb8a8"), map: ctex("cquiltR", 128, 128, (g) => { g.fillStyle = "#c42c30"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#f4c8b0"; for (let i = 0; i < 16; i++) { g.beginPath(); g.arc((i % 4) * 32 + 16 + (Math.floor(i / 4) % 2) * 8, Math.floor(i / 4) * 32 + 16, 4, 0, 7); g.fill(); } g.strokeStyle = "rgba(0,0,0,0.12)"; g.lineWidth = 2; for (let k = 0; k < 128; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 128); g.moveTo(0, k); g.lineTo(128, k); g.stroke(); } }, true) }, "cquiltM"), 0, 0.66, 0.32, 0.05);
     bx(bed, 1.18, 0.1, 0.22, M("#f6f4ee", 0.85, {}, "csheet"), 0, 0.64, -0.36, 0.04);
     // chaussons + voiture jouet + tapis
     for (const s of [-1, 1]) bx(r, 0.11, 0.07, 0.24, M("#3e8ad8", 0.8, {}, "cslip"), -W / 2 + 1.5 + s * 0.08, 0.04, -D / 2 + 0.9 + s * 0.04, 0.03);
@@ -120,7 +120,7 @@ export class Stairwell {
     const wd = M("#ffffff", 0.55, { map: wood("cwood5", "#9a6a40") }, "cfloor2"), trim = M("#fbf8f2", 0.5, {}, "ctrim");
     add(r, new THREE.PlaneGeometry(L, Wd).rotateX(-Math.PI / 2), wd, 0, 0.005, 0, false);
     // murs : fond (z-) sur deux niveaux, bout gauche, bout droit (porte d'entrée), plafond
-    bx(r, L, 2.8, 0.12, wm, 0, 1.4, -Wd / 2); bx(r, L, H - 2.8, 0.12, wmU, 0, 2.8 + (H - 2.8) / 2, -Wd / 2); bx(r, 0.12, H, Wd, wmU, -L / 2, H / 2, 0); bx(r, 0.12, H, Wd, wm, L / 2, H / 2, 0);
+    bx(r, L, 2.8, 0.12, wm, 0, 1.4, -Wd / 2); bx(r, L, H - 2.8, 0.12, wmU, 0, 2.8 + (H - 2.8) / 2, -Wd / 2); /* mur gauche percé à la porte des parents (z -0.35 → 0.55, y 2.8 → 4.88) : plan final vu de la chambre */ bx(r, 0.12, 2.8, Wd, wmU, -L / 2, 1.4, 0); bx(r, 0.12, H - 2.8, -0.35 + Wd / 2, wmU, -L / 2, 2.8 + (H - 2.8) / 2, (-Wd / 2 - 0.35) / 2); bx(r, 0.12, H - 2.8, Wd / 2 - 0.55, wmU, -L / 2, 2.8 + (H - 2.8) / 2, (Wd / 2 + 0.55) / 2); bx(r, 0.12, H - 4.88, 0.9, wmU, -L / 2, 4.88 + (H - 4.88) / 2, 0.1); bx(r, 0.12, H, Wd, wm, L / 2, H / 2, 0);
     bx(r, L, 0.1, Wd, M("#f4f0e8", 0.9, {}, "cceil"), 0, H + 0.05, 0);
     bx(r, L, 0.12, 0.03, M("#e8e0d0", 0.7, {}, "cplinthe"), 0, 0.06, -Wd / 2 + 0.07); bx(r, L, 0.06, 0.03, trim, 0, 1.0, -Wd / 2 + 0.07);
     // escalier : monte de x=+2.6 (bas) vers x=-1.6 (haut), le long du mur du fond, largeur 1.1
@@ -162,7 +162,7 @@ export class Stairwell {
       bx(cr, 0.32, 0.7, 0.14, M("#c8453a", 0.85, {}, "ccoat1"), -0.8, 1.35, 0.1, 0.05); bx(cr, 0.3, 0.6, 0.12, M("#3e5f86", 0.85, {}, "ccoat2"), -0.4, 1.4, 0.1, 0.05); bx(cr, 0.3, 0.12, 0.25, M("#e8e0d0", 0.7, {}, "cshoe"), -0.6, 0.06, 0.15, 0.04); }
     // lumière : nuit, très douce et bleutée (lune par une imposte), chaleur venant de sous la porte des parents
     const moon = new THREE.PointLight("#7a98e8", 3.5, 12, 1.2); moon.position.set(1.5, 4.8, 0.8); r.add(moon);
-    const low = new THREE.PointLight("#8aa0d8", 2.0, 9, 1.2); low.position.set(3, 1.8, 0.9); r.add(low);
+    const low = new THREE.PointLight("#8aa0d8", 1.0, 9, 1.2); low.position.set(3, 1.8, 0.9); r.add(low);
   }
   setDoor(k: number) { this.door.rotation.y = -k * 1.6; }
 }

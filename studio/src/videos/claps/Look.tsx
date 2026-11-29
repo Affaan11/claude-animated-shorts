@@ -64,7 +64,11 @@ const build = () => {
   root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const x of Array.isArray(m) ? m : m ? [m] : []) if ((x as THREE.MeshStandardMaterial).isMeshStandardMaterial && !x.onBeforeCompile.toString().includes("sh")) premium(x as THREE.MeshStandardMaterial, { grad: 0.14, rim: 0.22 }); });
   // contre-jour (rim light) : placé derrière le sujet par rapport à la caméra, détoure cheveux et épaules
   const rimL = new THREE.DirectionalLight("#fff1d8", 0); root.add(rimL); root.add(rimL.target);
-  return { root, vil, actors, bed, sw, ki, rimL };
+  // lumière de modelé des personnages (côté caméra, en hauteur) : motivée par la lampe, le lampadaire ou la fenêtre
+  const keyL = new THREE.DirectionalLight("#ffd8a8", 0); root.add(keyL); root.add(keyL.target);
+  // la nuit : tache de lumière chaude localisée sur le personnage (motivée par le lampadaire), sans réchauffer toute la rue
+  const keyS = new THREE.SpotLight("#ffc888", 0, 9, 0.42, 0.95, 1); root.add(keyS); root.add(keyS.target);
+  return { root, vil, actors, bed, sw, ki, rimL, keyL, keyS };
 };
 
 const Inner: React.FC = () => {
@@ -72,7 +76,7 @@ const Inner: React.FC = () => {
   const { camera, scene, invalidate, gl } = useThree();
   const w = useMemo(build, []);
   const fx = useMemo(() => ({ bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 0.9, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7, levels: 8 }),
-    tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), lut: new LUT3DEffect(gradeLUT("day")), luts: { day: gradeLUT("day"), night: gradeLUT("night"), warm: gradeLUT("warm") }, sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), lut: new LUT3DEffect(gradeLUT("day")), luts: { day: gradeLUT("day"), night: gradeLUT("night"), warm: gradeLUT("warm") }, sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.2, brightness: 0.02 }),
     smaa: new SMAAEffect({ preset: SMAAPreset.ULTRA }), vig: new VignetteEffect({ offset: 0.3, darkness: 0.4 }) }), []);
   const dof = useMemo(() => new DepthOfFieldEffect(camera, { worldFocusRange: 2.5, bokehScale: 2.2, resolutionScale: 0.75 }), [camera]);
   const chain = useMemo(() => (
@@ -90,7 +94,7 @@ const Inner: React.FC = () => {
   fx.lut.lut = place === "day" ? fx.luts.day : place === "night" ? fx.luts.night : place === "kitchen" ? fx.luts.day : fx.luts.warm;
   const warmIn = place === "kitchen" || (v.lamp ?? 0) > 0; setRim(place === "day" ? "#fff0d0" : place === "night" ? "#9cc0ff" : warmIn ? "#ffd8a8" : "#a8c0ff", place === "night" ? 0.6 : place === "day" ? 0.35 : 0.4);
   scene.fog = new THREE.FogExp2(night ? "#22346a" : "#cfe6f8", night ? 0.0035 : 0.0006);
-  if (v.focus) w.vil.focus(v.focus[0], v.focus[1], night ? V(-0.4, 0.8, 0.5) : undefined);
+  if (v.focus) w.vil.focus(v.focus[0], v.focus[1], night ? V(-0.4, 0.8, 0.5) : V(0.75, 0.32, 0.55)); // jour : soleil plus bas (fin d'après-midi), ombres longues et modelé
   w.vil.lampsNear(v.focus ? v.focus[0] : V(0, 0, 0), 4);
   for (const a of Object.values(w.actors)) a.root.visible = false;
   for (const [k, x, z, yaw, pose, y] of v.who ?? []) { const a = w.actors[k]; a.root.visible = true; a.root.rotation.set(0, 0, 0); a.root.position.set(x, y !== undefined ? y + 0.01 : H(x, z), z); a.pose(0.4, { yaw, ...(pose ?? {}) }); }
@@ -102,7 +106,10 @@ const Inner: React.FC = () => {
   const ft = v.F ?? (v.who?.length ? (() => { const [, x, z, , , y] = v.who![0]; return V(x, (y ?? groundH(x, z)) + 1.2, z); })() : v.lying ? V(bedHead().x, BR.y + 0.8, bedHead().z - 0.6) : v.T);
   dof.target = ft; dof.bokehScale = v.dof ?? (v.P.distanceTo(ft) > 20 ? 0.6 : 2.2); dof.cocMaterial.worldFocusRange = Math.max(1.5, v.P.distanceTo(ft) * 0.35);
   { const d = ft.clone().sub(v.P).setY(0).normalize(); w.rimL.target.position.copy(ft); w.rimL.position.copy(ft).addScaledVector(d, 6).add(V(d.z * 1.5, 4, -d.x * 1.5));
-    w.rimL.color.set(place === "day" ? "#fff1d8" : place === "night" ? "#a8c4ff" : warmIn ? "#ffd2a0" : "#a8c0ff"); w.rimL.intensity = place === "day" ? 3.2 : place === "night" ? 4.0 : 2.4; }
+    w.rimL.color.set(place === "day" ? "#fff1d8" : place === "night" ? "#a8c4ff" : warmIn ? "#ffd2a0" : "#a8c0ff"); w.rimL.intensity = place === "day" ? 3.2 : place === "night" ? 3.0 : 2.4;
+    const sd = V(d.z, 0, -d.x); w.keyL.target.position.copy(ft); w.keyL.position.copy(ft).addScaledVector(d, -2).addScaledVector(sd, -4.5).add(V(0, 3.5, 0));
+    w.keyS.target.position.copy(ft); w.keyS.position.copy(ft).addScaledVector(d, -1.5).addScaledVector(sd, 2.2).add(V(0, 2.6, 0)); w.keyS.intensity = place === "night" ? 7 : place === "day" ? 3.5 : 6; w.keyS.color.set(place === "night" ? "#ffc888" : place === "day" ? "#ffe6c0" : "#ffcf98");
+    w.keyL.color.set(place === "night" ? "#ffc888" : place === "kitchen" ? "#fff0d8" : warmIn ? "#ffc890" : place === "day" ? "#fff4e0" : "#c8d4ff"); w.keyL.intensity = place === "day" ? 0.5 : place === "night" ? 0 : 0.6; }
   const cam = camera as THREE.PerspectiveCamera;
   const dbg = (getInputProps() as { dbg?: number[] }).dbg;
   cam.position.copy(v.P); cam.lookAt(v.T); if (dbg) { cam.position.set(dbg[0], dbg[1], dbg[2]); cam.lookAt(dbg[3], dbg[4], dbg[5]); }
