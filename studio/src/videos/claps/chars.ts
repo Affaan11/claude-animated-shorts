@@ -3,6 +3,7 @@
 // Personnages en blocs (style des références : jambes/torse/bras/tête cubiques aux arêtes adoucies, visage dessiné sur la face avant).
 // Nouveaux designs, identité fixe d'un plan à l'autre. Unité interne : 1 « bloc » = 0,36 m (hauteur totale 5,2 blocs ≈ 1,87 m).
 import * as THREE from "three";
+import { premium } from "./premium";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ctex, hash } from "./tex";
 
@@ -121,6 +122,7 @@ export const CAST: Record<string, Spec> = {
 };
 
 const mats = new Map<string, THREE.MeshPhysicalMaterial>();
+const SKINS = new Set<string>(); // couleurs de peau : faux SSS (bords chauds)
 const fabric = () => ctex("fabric", 128, 128, (g) => { g.fillStyle = "#f2f2f2"; g.fillRect(0, 0, 128, 128);
   for (let y = 0; y < 128; y += 2) { g.fillStyle = `rgba(0,0,0,${0.03 + hash(y, 1) * 0.04})`; g.fillRect(0, y, 128, 1); }
   for (let x = 0; x < 128; x += 2) { g.fillStyle = `rgba(255,255,255,${0.03 + hash(x, 2) * 0.05})`; g.fillRect(x, 0, 1, 128); }
@@ -136,6 +138,7 @@ const refl = (c: string) => mat(c, { map: null, bumpMap: null, sheen: 0, roughne
 const mat = (col: string, extra: THREE.MeshPhysicalMaterialParameters = {}, key = "") => {
   const k = col + key; let m = mats.get(k);
   if (!m) { const fb = extra.metalness ? undefined : fabric(); m = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.6, metalness: 0, map: fb, bumpMap: fb, bumpScale: 2.5, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(col).lerp(new THREE.Color("#ffffff"), 0.5), ...extra }); mats.set(k, m); }
+  premium(m, { grad: 0.2, sss: SKINS.has(col) ? 0.55 : 0 });
   return m;
 };
 const geos = new Map<string, THREE.BufferGeometry>();
@@ -254,7 +257,7 @@ export class Actor {
   root = new THREE.Group(); body = new THREE.Group(); s: Spec;
   lArm = new THREE.Group(); rArm = new THREE.Group(); lLeg = new THREE.Group(); rLeg = new THREE.Group(); neck = new THREE.Group(); torso: THREE.Mesh;
   face: THREE.Mesh; seed: number; cur: Expr = "smile"; belly?: THREE.Mesh; radio?: THREE.Group; led?: THREE.Mesh; torch?: THREE.Group; hatG?: THREE.Group;
-  constructor(s: Spec, scale = 0.36, seed = 0) {
+  constructor(s: Spec, scale = 0.36, seed = 0) { SKINS.add(s.skin);
     this.s = s; this.seed = seed;
     const k = s.baby ? 0.6 : s.kid ? 0.72 : 1, legH = s.baby ? 0.75 : s.kid ? 1.3 : 2;
     this.root.add(this.body); this.body.scale.setScalar(scale * (s.baby ? 0.62 : s.kid ? 0.95 : 1) * (s.tall ?? 1));
@@ -359,9 +362,9 @@ export class Actor {
       } }
     if (s.hair === "blocky") { // Les Claps : coupe géométrique propre (référence utilisateur du 2026-11-29) — frange en blocs arrondis, pointes triangulaires sur le dessus
       const base = new THREE.Color(s.hairCol), tone = (k: number, l: number) => base.clone().offsetHSL(0, k, l).getStyle();
-      const bm = [mat(tone(-0.04, -0.035), { map: null, bumpMap: null, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.15, clearcoatRoughness: 0.5 }, "blkA"),
-        mat(tone(0, 0.01), { map: null, bumpMap: null, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.15, clearcoatRoughness: 0.5 }, "blkB")];
-      const sm = new THREE.MeshPhysicalMaterial({ color: tone(0.02, 0.03), roughness: 0.48, flatShading: true, sheen: 0.3, sheenColor: new THREE.Color(tone(0, 0.22)), clearcoat: 0.15, clearcoatRoughness: 0.5 });
+      const bm = [mat(tone(-0.04, -0.035), { map: null, bumpMap: null, roughness: 0.42, anisotropy: 0.55, anisotropyRotation: 1.5708, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.35, clearcoatRoughness: 0.35 }, "blkA"),
+        mat(tone(0, 0.01), { map: null, bumpMap: null, roughness: 0.42, anisotropy: 0.55, anisotropyRotation: 1.5708, sheen: 0.35, sheenRoughness: 0.4, sheenColor: new THREE.Color(tone(0, 0.2)), clearcoat: 0.35, clearcoatRoughness: 0.35 }, "blkB")]; bm.forEach((m) => { m.userData.premium = false; premium(m, { grad: 0.38 }); });
+      const sm = new THREE.MeshPhysicalMaterial({ color: tone(0.02, 0.03), roughness: 0.48, flatShading: true, sheen: 0.3, sheenColor: new THREE.Color(tone(0, 0.22)), clearcoat: 0.35, clearcoatRoughness: 0.35 }); premium(sm, { grad: 0.4 });
       b(1.4, 0.3, 1.36, 0, 1.33, -0.02, 0.12, 0, 0, bm[0]); b(1.4, 0.74, 0.22, 0, 0.98, -0.6, 0.08, 0, 0, bm[0]); // calotte + nuque
       // frange : 5 blocs arrondis, juste au-dessus des sourcils
       for (let i = 0; i < 5; i++) { const x = -0.54 + i * 0.27; b(0.27, 0.3 + hash(i, 41) * 0.03, 0.26, x, 1.2 + hash(i, 42) * 0.015, 0.6 - Math.abs(x) * 0.03, 0.075, 0, (hash(i, 43) - 0.5) * 0.05, bm[i % 2]); }

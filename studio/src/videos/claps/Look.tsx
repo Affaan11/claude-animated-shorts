@@ -5,8 +5,8 @@ import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFra
 import { ThreeCanvas } from "@remotion/three";
 import { useThree, addAfterEffect } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
-import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, SMAAEffect, SMAAPreset, DepthOfFieldEffect } from "postprocessing";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, SMAAEffect, SMAAPreset, DepthOfFieldEffect, LUT3DEffect } from "postprocessing";
+import { premium, setRim, gradeLUT, placeEnv } from "./premium";
 import { Village, V, groundH, banSign, clapDetector, bench, hydrant } from "./town";
 import { Actor, CLA, Expr, Pose } from "./chars";
 import { Bedroom, Stairwell, Kitchen } from "./interior";
@@ -60,7 +60,11 @@ const build = () => {
   banSign(vil.root, 0.1, 4.55, -2.3); const lamp = [...vil.lamps].sort((a, b) => a.position.distanceTo(V(12, 0, 6)) - b.position.distanceTo(V(12, 0, 6)))[0]; clapDetector(lamp, Math.PI);
   bench(vil.root, -8, 6.5, Math.PI); hydrant(vil.root, 5.5, 4.6);
   const bed = new Bedroom(root, BR), sw = new Stairwell(root, SW), ki = new Kitchen(root, KI);
-  return { root, vil, actors, bed, sw, ki };
+  // décor : léger dégradé ciel → sol et liseré discret sur toutes les matières (les personnages ont déjà leurs réglages)
+  root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const x of Array.isArray(m) ? m : m ? [m] : []) if ((x as THREE.MeshStandardMaterial).isMeshStandardMaterial && !x.onBeforeCompile.toString().includes("sh")) premium(x as THREE.MeshStandardMaterial, { grad: 0.14, rim: 0.22 }); });
+  // contre-jour (rim light) : placé derrière le sujet par rapport à la caméra, détoure cheveux et épaules
+  const rimL = new THREE.DirectionalLight("#fff1d8", 0); root.add(rimL); root.add(rimL.target);
+  return { root, vil, actors, bed, sw, ki, rimL };
 };
 
 const Inner: React.FC = () => {
@@ -68,20 +72,23 @@ const Inner: React.FC = () => {
   const { camera, scene, invalidate, gl } = useThree();
   const w = useMemo(build, []);
   const fx = useMemo(() => ({ bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 0.9, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7, levels: 8 }),
-    tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.AGX }), lut: new LUT3DEffect(gradeLUT("day")), luts: { day: gradeLUT("day"), night: gradeLUT("night"), warm: gradeLUT("warm") }, sat: new HueSaturationEffect({ saturation: 0.46 }), bc: new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.03 }),
     smaa: new SMAAEffect({ preset: SMAAPreset.ULTRA }), vig: new VignetteEffect({ offset: 0.3, darkness: 0.4 }) }), []);
   const dof = useMemo(() => new DepthOfFieldEffect(camera, { worldFocusRange: 2.5, bokehScale: 2.2, resolutionScale: 0.75 }), [camera]);
   const chain = useMemo(() => (
     <EffectComposer multisampling={0}>
       <primitive object={dof} dispose={null} />
-      <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.sat} dispose={null} />
+      <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.lut} dispose={null} /><primitive object={fx.sat} dispose={null} />
       <primitive object={fx.bc} dispose={null} /><primitive object={fx.smaa} dispose={null} /><primitive object={fx.vig} dispose={null} />
     </EffectComposer>), [fx, dof]);
-  const env = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const e = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return e; }, [gl]);
+  const envs = useMemo(() => ({ day: placeEnv(gl, "day"), night: placeEnv(gl, "night"), room: placeEnv(gl, "room"), kitchen: placeEnv(gl, "kitchen") }), [gl]);
   useEffect(() => { gl.shadowMap.type = THREE.PCFSoftShadowMap; }, [gl]);
   const v = VIEWS[Math.min(f, VIEWS.length - 1)], night = !!v.night;
   w.vil.night(night); w.vil.root.visible = !v.inside;
-  scene.background = new THREE.Color(night ? "#1a2c6a" : "#5aa4ee"); scene.environment = env; scene.environmentIntensity = v.inside ? 0.25 : night ? 0.1 : 0.16;
+  scene.background = new THREE.Color(night ? "#1a2c6a" : "#5aa4ee"); const place = v.inside ? (Math.abs(v.P.x - KI.x) < 10 ? "kitchen" : "room") : night ? "night" : "day";
+  scene.environment = envs[place]; scene.environmentIntensity = { day: 0.3, night: 0.45, room: 0.4, kitchen: 0.32 }[place];
+  fx.lut.lut = place === "day" ? fx.luts.day : place === "night" ? fx.luts.night : place === "kitchen" ? fx.luts.day : fx.luts.warm;
+  const warmIn = place === "kitchen" || (v.lamp ?? 0) > 0; setRim(place === "day" ? "#fff0d0" : place === "night" ? "#9cc0ff" : warmIn ? "#ffd8a8" : "#a8c0ff", place === "night" ? 0.6 : place === "day" ? 0.35 : 0.4);
   scene.fog = new THREE.FogExp2(night ? "#22346a" : "#cfe6f8", night ? 0.0035 : 0.0006);
   if (v.focus) w.vil.focus(v.focus[0], v.focus[1], night ? V(-0.4, 0.8, 0.5) : undefined);
   w.vil.lampsNear(v.focus ? v.focus[0] : V(0, 0, 0), 4);
@@ -94,6 +101,8 @@ const Inner: React.FC = () => {
   // flou de profondeur : net sur le personnage (ou le point visé), très léger en plan large
   const ft = v.F ?? (v.who?.length ? (() => { const [, x, z, , , y] = v.who![0]; return V(x, (y ?? groundH(x, z)) + 1.2, z); })() : v.lying ? V(bedHead().x, BR.y + 0.8, bedHead().z - 0.6) : v.T);
   dof.target = ft; dof.bokehScale = v.dof ?? (v.P.distanceTo(ft) > 20 ? 0.6 : 2.2); dof.cocMaterial.worldFocusRange = Math.max(1.5, v.P.distanceTo(ft) * 0.35);
+  { const d = ft.clone().sub(v.P).setY(0).normalize(); w.rimL.target.position.copy(ft); w.rimL.position.copy(ft).addScaledVector(d, 6).add(V(d.z * 1.5, 4, -d.x * 1.5));
+    w.rimL.color.set(place === "day" ? "#fff1d8" : place === "night" ? "#a8c4ff" : warmIn ? "#ffd2a0" : "#a8c0ff"); w.rimL.intensity = place === "day" ? 3.2 : place === "night" ? 4.0 : 2.4; }
   const cam = camera as THREE.PerspectiveCamera;
   const dbg = (getInputProps() as { dbg?: number[] }).dbg;
   cam.position.copy(v.P); cam.lookAt(v.T); if (dbg) { cam.position.set(dbg[0], dbg[1], dbg[2]); cam.lookAt(dbg[3], dbg[4], dbg[5]); }
