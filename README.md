@@ -2,6 +2,12 @@
 
 A free Claude skill that makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
 
+## Side by side
+
+![Left: a short by Ricks Clips. Right: a short made with this skill.](assets/side-by-side.gif)
+
+Left: a few seconds of a short by [Ricks Clips](https://www.youtube.com/@RicksClips3000), the channel whose look this skill was measured from. Right: a few seconds of my own short about lab-grown diamonds, made with this skill.
+
 ## Credit
 
 This skill was made by **Mr omi**. The original is [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts), from his video "How to Make Viral Animated Shorts Using Claude (Full Workflow)". This repository is a copy of it with small changes, shared under the same MIT licence.
